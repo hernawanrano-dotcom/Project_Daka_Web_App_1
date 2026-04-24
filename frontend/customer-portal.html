@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Daka Express - Customer Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ece5dd;
+            color: #111b21;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: #0a1014;
+            color: #e9edef;
+        }
+
+        body.dark-mode .app-container {
+            background: #0a1014;
+        }
+
+        body.dark-mode .chat-sidebar {
+            background: #1f2c34;
+            border-right-color: #2a3942;
+        }
+
+        body.dark-mode .chat-main {
+            background: #0a1014;
+        }
+
+        body.dark-mode .chat-header-area {
+            background: #1f2c34;
+            border-bottom-color: #2a3942;
+        }
+
+        body.dark-mode .chat-item {
+            border-bottom-color: #2a3942;
+        }
+
+        body.dark-mode .chat-item:hover {
+            background: #2a3942;
+        }
+
+        body.dark-mode .info-card {
+            background: #2a3942;
+        }
+
+        body.dark-mode .info-card:hover {
+            background: #3e4a52;
+        }
+
+        body.dark-mode .message-bubble-customer {
+            background: #1f2c34;
+            color: #e9edef;
+        }
+
+        body.dark-mode .message-bubble-admin {
+            background: #005c4b;
+            color: white;
+        }
+
+        body.dark-mode .footer-menu {
+            background: #1f2c34;
+            border-top-color: #2a3942;
+        }
+
+        body.dark-mode .footer-menu button {
+            color: #8696a0;
+        }
+
+        body.dark-mode .footer-menu button.active {
+            color: #25D366;
+        }
+
+        body.dark-mode .card-detail {
+            background: #1f2c34;
+        }
+
+        body.dark-mode .address-section {
+            background: #2a3942;
+        }
+
+        body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+            background: #2a3942;
+            border-color: #3e4a52;
+            color: #e9edef;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #075e54;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        body.dark-mode .auth-card {
+            background: #1f2c34;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            color: #075e54;
+        }
+
+        body.dark-mode .logo h1 {
+            color: #25D366;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #54656f;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: #f0f2f5;
+        }
+
+        body.dark-mode .input-group input {
+            background: #2a3942;
+            border-color: #3e4a52;
+            color: #e9edef;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #20b859;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* APP CONTAINER */
+        .app-container {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            flex-direction: column;
+            background: #ece5dd;
+        }
+
+        /* HEADER */
+        .app-header {
+            background: #075e54;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .app-header {
+            background: #1f2c34;
+        }
+
+        .logo-app h2 {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .logo-app h2 i {
+            margin-right: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .customer-name {
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .dark-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: white;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+        }
+
+        /* MAIN BODY */
+        .main-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR KIRI - DAFTAR CHAT + 3 CARD BESAR */
+        .chat-sidebar {
+            width: 340px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .chat-sidebar {
+            background: #1f2c34;
+            border-right-color: #2a3942;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        body.dark-mode .chat-header {
+            border-bottom-color: #2a3942;
+        }
+
+        .chat-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-header h3 i {
+            color: #25D366;
+        }
+
+        .chat-search {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        body.dark-mode .chat-search {
+            border-bottom-color: #2a3942;
+        }
+
+        .chat-search input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            background: #f0f2f5;
+        }
+
+        body.dark-mode .chat-search input {
+            background: #2a3942;
+            border-color: #3e4a52;
+            color: #e9edef;
+        }
+
+        .chat-list {
+            flex: 0 1 auto;
+            max-height: 40%;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        body.dark-mode .chat-item {
+            border-bottom-color: #2a3942;
+        }
+
+        .chat-item:hover {
+            background: #f0f2f5;
+        }
+
+        body.dark-mode .chat-item:hover {
+            background: #2a3942;
+        }
+
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #25D366, #075e54);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-time {
+            font-size: 0.55rem;
+            color: #94a3b8;
+        }
+
+        .chat-lastmsg {
+            font-size: 0.7rem;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.dark-mode .chat-lastmsg {
+            color: #8696a0;
+        }
+
+        .unread-badge {
+            background: #25D366;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 6px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+
+        /* 3 CARD DI BAWAH DAFTAR CHAT - UKURAN BESAR */
+        .info-cards {
+            padding: 12px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        body.dark-mode .info-cards {
+            border-top-color: #2a3942;
+        }
+
+        .info-card {
+            background: #f0f2f5;
+            border-radius: 16px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        body.dark-mode .info-card {
+            background: #2a3942;
+        }
+
+        .info-card:hover {
+            background: #e0e2e5;
+            transform: translateX(2px);
+        }
+
+        body.dark-mode .info-card:hover {
+            background: #3e4a52;
+        }
+
+        .info-icon {
+            width: 44px;
+            height: 44px;
+            background: #25D36620;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #25D366;
+            flex-shrink: 0;
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-content h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #111b21;
+        }
+
+        body.dark-mode .info-content h4 {
+            color: #e9edef;
+        }
+
+        .info-content p {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+
+        body.dark-mode .info-content p {
+            color: #8696a0;
+        }
+
+        /* CHAT MAIN KANAN */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+            overflow: hidden;
+        }
+
+        body.dark-mode .chat-main {
+            background: #0a1014;
+        }
+
+        .chat-header-area {
+            background: white;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .chat-header-area {
+            background: #1f2c34;
+            border-bottom-color: #2a3942;
+        }
+
+        .cs-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #25D366, #075e54);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .cs-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .cs-info p {
+            font-size: 0.7rem;
+            color: #25D366;
+            margin: 0;
+        }
+
+        .chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="%23e2e8f0" stroke-width="0.5" opacity="0.3"/></svg>');
+            background-repeat: repeat;
+        }
+
+        .message {
+            display: flex;
+            max-width: 75%;
+        }
+
+        .message.customer {
+            align-self: flex-end;
+        }
+
+        .message.admin {
+            align-self: flex-start;
+        }
+
+        .message-bubble-customer {
+            background: #25D366;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 18px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bubble-admin {
+            background: white;
+            color: #111b21;
+            padding: 10px 14px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .message-bubble-admin {
+            background: #1f2c34;
+            color: #e9edef;
+        }
+
+        .message-text {
+            font-size: 0.85rem;
+            word-wrap: break-word;
+        }
+
+        .message-time {
+            font-size: 0.55rem;
+            margin-top: 4px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 12px 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .chat-input-area {
+            background: #1f2c34;
+            border-top-color: #2a3942;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            background: #f0f2f5;
+        }
+
+        body.dark-mode .chat-input-area input {
+            background: #2a3942;
+            border-color: #3e4a52;
+            color: #e9edef;
+        }
+
+        .chat-input-area button {
+            background: #25D366;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .chat-input-area button:hover {
+            background: #20b859;
+        }
+
+        /* Konten Dinamis */
+        .dynamic-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .card-detail {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        body.dark-mode .card-detail {
+            background: #1f2c34;
+        }
+
+        .page-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+            font-weight: 600;
+        }
+
+        body.dark-mode .page-title {
+            border-bottom-color: #2a3942;
+        }
+
+        /* FOOTER MENU */
+        .footer-menu {
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        body.dark-mode .footer-menu {
+            background: #1f2c34;
+            border-top-color: #2a3942;
+        }
+
+        .footer-menu button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #64748b;
+            border-radius: 30px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-menu button i {
+            font-size: 1.1rem;
+        }
+
+        .footer-menu button:hover {
+            background: #f0f2f5;
+        }
+
+        body.dark-mode .footer-menu button:hover {
+            background: #2a3942;
+        }
+
+        .footer-menu button.active {
+            color: #25D366;
+            background: #25D36615;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            width: 90%;
+            max-width: 460px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        body.dark-mode .modal-content {
+            background: #1f2c34;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #667781;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        body.dark-mode th, body.dark-mode td {
+            border-bottom-color: #2a3942;
+        }
+
+        th {
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .status-badge {
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-diterima { background: #d1fae5; color: #059669; }
+        .status-dijadwalkan { background: #dbeafe; color: #2563eb; }
+        .status-proses_pickup { background: #fed7aa; color: #c2410c; }
+        .status-proses_delivery { background: #fef3c7; color: #d97706; }
+        .status-selesai { background: #d1fae5; color: #059669; }
+        .status-dibatalkan { background: #fee2e2; color: #dc2626; }
+
+        .track-link {
+            color: #25D366;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .track-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #54656f;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            background: #f0f2f5;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .address-section {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid #eef2f6;
+        }
+
+        body.dark-mode .address-section {
+            background: #2a3942;
+            border-color: #3e4a52;
+        }
+
+        .address-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #25D366;
+            font-size: 0.9rem;
+        }
+
+        .shareloc-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .shareloc-group input {
+            flex: 1;
+        }
+
+        .shareloc-group button {
+            padding: 10px 14px;
+            white-space: nowrap;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .loc-info {
+            font-size: 0.65rem;
+            color: #25D366;
+            margin-top: 5px;
+        }
+
+        .tracking-timeline {
+            margin-top: 14px;
+        }
+
+        .tracking-step {
+            padding: 10px;
+            border-left: 3px solid #25D366;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        body.dark-mode .tracking-step {
+            background: #2a3942;
+        }
+
+        @media (max-width: 768px) {
+            .chat-sidebar {
+                width: 280px;
+            }
+            .footer-menu button span {
+                display: none;
+            }
+            .footer-menu button i {
+                font-size: 1.3rem;
+            }
+            .footer-menu button {
+                padding: 10px;
+            }
+            .header-right .customer-name {
+                display: none;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .shareloc-group {
+                flex-direction: column;
+            }
+            .shareloc-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH CONTAINER -->
+<div id="authContainer" class="auth-container">
+    <div class="auth-card">
+        <div class="logo">
+            <h1><i class="fab fa-whatsapp"></i> DAKA Express</h1>
+            <p>Customer Portal</p>
+        </div>
+        <div id="loginForm">
+            <div class="input-group"><label>Email / No WhatsApp</label><input type="text" id="loginEmail" placeholder="demo@daka.com"></div>
+            <div class="input-group"><label>Password</label><input type="password" id="loginPassword" placeholder="demo123"></div>
+            <button class="btn-primary" onclick="handleLogin()">Login</button>
+            <p style="text-align:center; margin-top:18px;"><a href="#" onclick="showRegister()" style="color:#25D366;">Daftar sekarang</a></p>
+            <p style="text-align:center; margin-top:8px; font-size:0.7rem; color:#667781;">Demo: customer@daka.com / 123456</p>
+        </div>
+        <div id="registerForm" style="display:none;">
+            <div class="input-group"><label>Nama Lengkap</label><input type="text" id="regName"></div>
+            <div class="input-group"><label>No WhatsApp</label><input type="text" id="regPhone"></div>
+            <div class="input-group"><label>Email</label><input type="email" id="regEmail"></div>
+            <div class="input-group"><label>Password</label><input type="password" id="regPassword"></div>
+            <button class="btn-primary" onclick="handleRegister()">Daftar</button>
+            <p style="text-align:center; margin-top:18px;"><a href="#" onclick="showLogin()" style="color:#25D366;">Sudah punya akun?</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- APP CONTAINER -->
+<div id="appContainer" class="app-container">
+    <!-- HEADER -->
+    <div class="app-header">
+        <div class="logo-app">
+            <h2><i class="fab fa-whatsapp"></i> DAKA Express</h2>
+        </div>
+        <div class="header-right">
+            <div class="avatar" id="userAvatar">C</div>
+            <span class="customer-name" id="customerName"></span>
+            <button class="header-btn" onclick="navigateTo('history')"><i class="fas fa-history"></i> Riwayat</button>
+            <button class="header-btn" onclick="navigateTo('profile')"><i class="fas fa-user-circle"></i> Profil</button>
+            <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+            <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <!-- MAIN BODY -->
+    <div class="main-body">
+        <!-- SIDEBAR KIRI -->
+        <div class="chat-sidebar">
+            <div class="chat-header">
+                <h3><i class="fas fa-comments"></i> Percakapan</h3>
+            </div>
+            <div class="chat-search">
+                <input type="text" id="searchChat" placeholder="Cari chat..." onkeyup="filterChats()">
+            </div>
+            <div class="chat-list" id="chatList">
+                <div style="padding: 20px; text-align: center; color: #94a3b8;">
+                    <i class="fas fa-spinner fa-spin"></i> Memuat chat...
+                </div>
+            </div>
+
+            <!-- 3 CARD BESAR -->
+            <div class="info-cards">
+                <div class="info-card" onclick="window.open('https://dakaexpress.com/update', '_blank')">
+                    <div class="info-icon"><i class="fas fa-newspaper"></i></div>
+                    <div class="info-content">
+                        <h4>Update Terbaru DAKA</h4>
+                        <p>Info layanan terbaru dari DAKA Express</p>
+                    </div>
+                </div>
+                <div class="info-card" onclick="window.open('https://dakaexpress.com/promo', '_blank')">
+                    <div class="info-icon"><i class="fas fa-tags"></i></div>
+                    <div class="info-content">
+                        <h4>Promo DAKA</h4>
+                        <p>Diskon & promosi menarik untuk Anda</p>
+                    </div>
+                </div>
+                <div class="info-card" onclick="window.open('https://dakaexpress.com', '_blank')">
+                    <div class="info-icon"><i class="fas fa-globe"></i></div>
+                    <div class="info-content">
+                        <h4>Web DAKA</h4>
+                        <p>Kunjungi website resmi DAKA Express</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT MAIN -->
+        <div class="chat-main" id="chatMain">
+            <div class="chat-header-area">
+                <div class="cs-avatar">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="cs-info">
+                    <h3>Customer Service DAKA</h3>
+                    <p><i class="fas fa-circle" style="font-size: 0.5rem;"></i> Online</p>
+                </div>
+            </div>
+            <div class="chat-messages-area" id="chatMessagesArea">
+                <div style="text-align:center; color:#94a3b8; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin"></i> Memuat pesan...
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInputMessage" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i> Kirim</button>
+            </div>
+        </div>
+
+        <!-- KONTEN DINAMIS -->
+        <div class="dynamic-content" id="dynamicContent"></div>
+    </div>
+
+    <!-- FOOTER MENU -->
+    <div class="footer-menu">
+        <button class="menu-btn" data-page="order" onclick="navigateTo('order')"><i class="fas fa-plus-circle"></i><span> Buat Order</span></button>
+        <button class="menu-btn" data-page="tracking" onclick="navigateTo('tracking')"><i class="fas fa-search-location"></i><span> Tracking</span></button>
+        <button class="menu-btn" data-page="cekongkir" onclick="navigateTo('cekongkir')"><i class="fas fa-truck"></i><span> Cek Ongkir</span></button>
+        <button class="menu-btn" data-page="cekarea" onclick="navigateTo('cekarea')"><i class="fas fa-map-marker-alt"></i><span> Cek Area</span></button>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div id="trackingModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>Tracking Pengiriman</h3><button class="close-modal" onclick="closeModal('trackingModal')">&times;</button></div><div id="trackingModalContent"></div></div></div>
+<div id="cancelModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>Batalkan Order</h3><button class="close-modal" onclick="closeModal('cancelModal')">&times;</button></div><div id="cancelModalContent"></div></div></div>
+
+<script>
+    const API_BASE = 'http://localhost:3000/api';
+    
+    let currentCustomer = null;
+    let allOrders = [];
+    let allChats = [];
+    let refreshInterval = null;
+    let chatRefreshInterval = null;
+    let currentCancelOrderId = null;
+    let autoReplySent = false;
+    
+    const AUTO_REPLY_MESSAGE = "🙏 Terima kasih telah menghubungi Daka Express! \n\n✅ Admin akan segera merespon pesan Anda.\n⏰ Jam operasional CS: Senin-Sabtu (08:00-20:00)\n📞 Atau hubungi call center: 0812-3456-7890\n\n*Mohon tunggu sebentar ya.*";
+    
+    async function fetchAPI(endpoint, options = {}) {
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            });
+            return await response.json();
+        } catch(e) { 
+            console.error('API Error:', e); 
+            return null; 
+        }
+    }
+    
+    async function fetchAPIAuth(endpoint, options = {}) {
+        const token = localStorage.getItem('customer_token');
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': token ? `Bearer ${token}` : ''
+                },
+                ...options
+            });
+            return await response.json();
+        } catch(e) { 
+            console.error('API Error:', e); 
+            return null; 
+        }
+    }
+    
+    async function handleRegister() {
+        const name = document.getElementById('regName').value;
+        const phone = document.getElementById('regPhone').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        
+        if (!name || !email || !password) {
+            alert('Isi semua field!');
+            return;
+        }
+        
+        if (password.length < 6) {
+            alert('Password minimal 6 karakter!');
+            return;
+        }
+        
+        const result = await fetchAPI('/auth/customer/register', {
+            method: 'POST',
+            body: JSON.stringify({ name, email, password, phone })
+        });
+        
+        if (result?.success) {
+            alert('Registrasi berhasil! Silakan login.');
+            showLogin();
+            document.getElementById('regName').value = '';
+            document.getElementById('regPhone').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+        } else {
+            alert(result?.message || 'Registrasi gagal!');
+        }
+    }
+    
+    async function handleLogin() {
+        const loginInput = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        
+        if (!loginInput || !password) {
+            alert('Isi email dan password!');
+            return;
+        }
+        
+        const result = await fetchAPI('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email: loginInput, password })
+        });
+        
+        if (result?.success && result.data.role === 'customer') {
+            currentCustomer = result.data;
+            localStorage.setItem('customer_token', result.token);
+            localStorage.setItem('daka_customer', JSON.stringify(currentCustomer));
+            
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('customerName').innerText = currentCustomer.name;
+            document.getElementById('userAvatar').innerText = currentCustomer.name.charAt(0);
+            
+            await loadOrders();
+            await loadChatsData();
+            startAutoRefresh();
+            startChatRefresh();
+        } else {
+            alert(result?.message || 'Login gagal! Periksa email dan password.');
+        }
+    }
+    
+    function handleLogout() {
+        currentCustomer = null;
+        localStorage.removeItem('customer_token');
+        localStorage.removeItem('daka_customer');
+        if (refreshInterval) clearInterval(refreshInterval);
+        if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+        document.getElementById('appContainer').style.display = 'none';
+        document.getElementById('authContainer').style.display = 'flex';
+    }
+    
+    async function loadOrders() {
+        if (!currentCustomer) return;
+        try {
+            const result = await fetchAPIAuth(`/customer/orders/${currentCustomer.id}`);
+            if (result?.success) {
+                allOrders = result.orders || [];
+            }
+        } catch (error) {
+            console.error('Error loading orders:', error);
+            allOrders = [];
+        }
+    }
+    
+    async function loadChatsData() {
+        if (!currentCustomer) return;
+        try {
+            const result = await fetchAPIAuth(`/customer/chats/${currentCustomer.id}`);
+            if (result?.success) {
+                allChats = result.chats || [];
+                renderChatList();
+                await markAllChatsAsRead();
+                renderChatMessages();
+                
+                if (!autoReplySent && allChats.length > 0) {
+                    const lastChatFromCustomer = allChats.filter(c => c.sender === 'customer').pop();
+                    if (lastChatFromCustomer && !allChats.some(c => c.sender === 'admin' && c.message === AUTO_REPLY_MESSAGE)) {
+                        await fetchAPIAuth('/customer/chat/send', {
+                            method: 'POST',
+                            body: JSON.stringify({ message: AUTO_REPLY_MESSAGE })
+                        });
+                        autoReplySent = true;
+                        const newResult = await fetchAPIAuth(`/customer/chats/${currentCustomer.id}`);
+                        if (newResult?.success) {
+                            allChats = newResult.chats || [];
+                            renderChatMessages();
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error loading chats:', error);
+        }
+    }
+    
+    async function markAllChatsAsRead() {
+        try {
+            await fetchAPIAuth('/customer/chat/mark-all-read', { method: 'POST' });
+        } catch(e) { console.error(e); }
+    }
+    
+    function renderChatList() {
+        const container = document.getElementById('chatList');
+        if (!container) return;
+        
+        const lastChat = allChats[allChats.length - 1];
+        const unreadCount = allChats.filter(c => !c.read && c.sender === 'admin').length;
+        
+        container.innerHTML = `
+            <div class="chat-item" onclick="showChatMain()">
+                <div class="chat-avatar"><i class="fas fa-headset"></i></div>
+                <div class="chat-info">
+                    <div class="chat-name">Customer Service DAKA <span class="chat-time">${lastChat ? new Date(lastChat.timestamp).toLocaleTimeString() : '-'}</span></div>
+                    <div class="chat-lastmsg">${lastChat?.message?.substring(0, 50) || 'Hubungi CS untuk bantuan'}</div>
+                </div>
+                ${unreadCount > 0 ? `<div class="unread-badge">${unreadCount}</div>` : ''}
+            </div>
+        `;
+    }
+    
+    function renderChatMessages() {
+        const messagesDiv = document.getElementById('chatMessagesArea');
+        if (!messagesDiv) return;
+        
+        if (allChats.length === 0) {
+            messagesDiv.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:40px;">Belum ada pesan.<br>Kirim pesan untuk memulai chat dengan CS.</div>';
+            return;
+        }
+        
+        messagesDiv.innerHTML = allChats.map(chat => `
+            <div class="message ${chat.sender === 'customer' ? 'customer' : 'admin'}">
+                <div class="${chat.sender === 'customer' ? 'message-bubble-customer' : 'message-bubble-admin'}">
+                    <div class="message-text">${chat.message}</div>
+                    <div class="message-time">${new Date(chat.timestamp).toLocaleTimeString()}</div>
+                </div>
+            </div>
+        `).join('');
+        
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    
+    async function sendChatMessage() {
+        const msg = document.getElementById('chatInputMessage')?.value.trim();
+        if (!msg || !currentCustomer) return;
+        
+        try {
+            const result = await fetchAPIAuth('/customer/chat/send', {
+                method: 'POST',
+                body: JSON.stringify({ message: msg })
+            });
+            
+            if (result?.success) {
+                document.getElementById('chatInputMessage').value = '';
+                await loadChatsData();
+            } else {
+                alert('Gagal mengirim pesan!');
+            }
+        } catch (error) {
+            alert('Gagal mengirim pesan!');
+        }
+    }
+    
+    function filterChats() {
+        const search = document.getElementById('searchChat')?.value.toLowerCase();
+        if (!search) return;
+    }
+    
+    function showChatMain() {
+        const chatMain = document.getElementById('chatMain');
+        const dynamicContent = document.getElementById('dynamicContent');
+        const menuBtns = document.querySelectorAll('.menu-btn');
+        const headerBtns = document.querySelectorAll('.header-btn');
+        
+        chatMain.style.display = 'flex';
+        dynamicContent.style.display = 'none';
+        dynamicContent.innerHTML = '';
+        
+        menuBtns.forEach(btn => btn.classList.remove('active'));
+        headerBtns.forEach(btn => btn.classList.remove('active'));
+        
+        loadChatsData();
+    }
+    
+    function getCurrentLocation(type) {
+        if (!navigator.geolocation) {
+            alert('Browser tidak mendukung GPS');
+            return;
+        }
+        
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                const googleMapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+                
+                if (type === 'sender') {
+                    document.getElementById('senderShareloc').value = googleMapsLink;
+                    document.getElementById('senderLocInfo').innerHTML = `✅ Lokasi: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                } else {
+                    document.getElementById('receiverShareloc').value = googleMapsLink;
+                    document.getElementById('receiverLocInfo').innerHTML = `✅ Lokasi: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                }
+                alert('Lokasi berhasil diambil!');
+            },
+            (error) => {
+                alert('Gagal mengambil lokasi: ' + error.message);
+            }
+        );
+    }
+    
+    function renderOrderForm() {
+        const tomorrow = new Date(); 
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return `
+            <h2 class="page-title">Buat Order Baru</h2>
+            <div class="address-section">
+                <div class="address-title"><i class="fas fa-user"></i> Data Pengirim</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="senderName" placeholder="Nama pengirim"></div>
+                    <div class="form-group"><label>No Telepon *</label><input type="text" id="senderPhone" placeholder="08xxxxxxxxxx"></div>
+                </div>
+                <div class="form-group"><label>Alamat Lengkap</label><input type="text" id="senderAddress" placeholder="Jl. ..."></div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> ShareLoc Pengirim *</label>
+                    <div class="shareloc-group">
+                        <input type="text" id="senderShareloc" placeholder="https://www.google.com/maps?q=...">
+                        <button type="button" onclick="getCurrentLocation('sender')"><i class="fas fa-location-dot"></i> Ambil Lokasi</button>
+                    </div>
+                    <div id="senderLocInfo" class="loc-info"></div>
+                </div>
+            </div>
+            <div class="address-section">
+                <div class="address-title"><i class="fas fa-user-friends"></i> Data Penerima</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="receiverName" placeholder="Nama penerima"></div>
+                    <div class="form-group"><label>No Telepon</label><input type="text" id="receiverPhone" placeholder="08xxxxxxxxxx"></div>
+                </div>
+                <div class="form-group"><label>Alamat Lengkap</label><input type="text" id="receiverAddress" placeholder="Jl. ..."></div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> ShareLoc Penerima *</label>
+                    <div class="shareloc-group">
+                        <input type="text" id="receiverShareloc" placeholder="https://www.google.com/maps?q=...">
+                        <button type="button" onclick="getCurrentLocation('receiver')"><i class="fas fa-location-dot"></i> Ambil Lokasi</button>
+                    </div>
+                    <div id="receiverLocInfo" class="loc-info"></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Hari Pengiriman *</label>
+                    <select id="scheduleDay"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select>
+                </div>
+                <div class="form-group"><label>Tanggal Pengiriman *</label><input type="date" id="scheduleDate" value="${tomorrow.toISOString().split('T')[0]}"></div>
+            </div>
+            <div class="form-group"><label>Catatan (Opsional)</label><textarea id="notes" rows="2" placeholder="Catatan untuk kurir..."></textarea></div>
+            <button class="btn-primary" onclick="submitOrder()">Kirim Order</button>
+        `;
+    }
+    
+    async function submitOrder() {
+        const senderShareloc = document.getElementById('senderShareloc').value.trim();
+        const receiverShareloc = document.getElementById('receiverShareloc').value.trim();
+        
+        if (!senderShareloc) { alert('Harap isi ShareLoc Pengirim!'); return; }
+        if (!receiverShareloc) { alert('Harap isi ShareLoc Penerima!'); return; }
+        
+        const data = {
+            customerId: currentCustomer.id,
+            pengirim: document.getElementById('senderName').value,
+            pengirimTelp: document.getElementById('senderPhone').value,
+            pengirimAlamat: document.getElementById('senderAddress').value,
+            pengirimShareloc: senderShareloc,
+            penerima: document.getElementById('receiverName').value,
+            penerimaTelp: document.getElementById('receiverPhone').value,
+            penerimaAlamat: document.getElementById('receiverAddress').value,
+            penerimaShareloc: receiverShareloc,
+            scheduleDay: document.getElementById('scheduleDay').value,
+            scheduleDate: document.getElementById('scheduleDate').value,
+            notes: document.getElementById('notes').value
+        };
+        
+        if (!data.pengirim || !data.penerima) {
+            alert('Harap isi nama pengirim dan penerima!');
+            return;
+        }
+        
+        const result = await fetchAPIAuth('/cs/orders', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+        
+        if (result?.success) {
+            alert('Order berhasil dibuat! No Resi: ' + result.noResi);
+            showChatMain();
+            await loadOrders();
+        } else {
+            alert(result?.message || 'Gagal membuat order!');
+        }
+    }
+    
+    function renderTrackingPage() {
+        return `
+            <h2 class="page-title">Tracking Order</h2>
+            <div class="card-detail">
+                <div style="display:flex; gap:12px; margin-bottom:20px;">
+                    <input type="text" id="trackingResi" placeholder="Masukkan No Resi" style="flex:1; padding:12px; border-radius:24px; border:1px solid #e2e8f0;">
+                    <button class="btn-primary" onclick="trackOrder()" style="width:auto; padding:12px 24px;">Lacak</button>
+                </div>
+                <div id="trackingResult"></div>
+            </div>
+        `;
+    }
+    
+    async function trackOrder() {
+        const resi = document.getElementById('trackingResi').value;
+        if (!resi) {
+            alert('Masukkan No Resi!');
+            return;
+        }
+        
+        try {
+            const result = await fetchAPIAuth(`/customer/order/track/${resi}`);
+            if (result?.success) {
+                const order = result.order;
+                let html = `<div style="background:#f8fafc; padding:20px; border-radius:16px;">
+                    <h3>${order.noResi}</h3>
+                    <p>Status: <span class="status-badge status-${order.status}">${getStatusText(order.status)}</span></p>
+                    <div><strong>Pengirim:</strong> ${order.pengirim}</div>
+                    <div><strong>Penerima:</strong> ${order.penerima}</div>
+                    <button class="btn-primary" style="margin-top:16px;" onclick="closeModal('trackingModal')">Tutup</button>
+                </div>`;
+                document.getElementById('trackingResult').innerHTML = html;
+            } else {
+                document.getElementById('trackingResult').innerHTML = '<div style="padding:20px; background:#fef2f2; border-radius:16px;">Order tidak ditemukan</div>';
+            }
+        } catch (error) {
+            document.getElementById('trackingResult').innerHTML = '<div style="padding:20px; background:#fef2f2; border-radius:16px;">Gagal melacak order</div>';
+        }
+    }
+    
+    function renderCekOngkirPage() {
+        return `
+            <h2 class="page-title">Cek Ongkir</h2>
+            <div class="card-detail">
+                <p style="margin-bottom: 16px; color: #64748b;">Kalkulator ongkir otomatis akan membuka halaman resmi</p>
+                <button class="btn-primary" onclick="window.open('https://cekongkir.dakaexpress.com', '_blank')" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fas fa-truck"></i> Buka Kalkulator Ongkir
+                </button>
+            </div>
+        `;
+    }
+    
+    function renderCekAreaPage() {
+        return `
+            <h2 class="page-title">Cek Area Pengiriman</h2>
+            <div class="card-detail">
+                <p style="margin-bottom: 16px; color: #64748b;">Cek apakah daerah Anda termasuk dalam area pengiriman DAKA Express</p>
+                <button class="btn-primary" onclick="window.open('https://cekarea.dakaexpress.com', '_blank')" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fas fa-map-marker-alt"></i> Cek Area Pengiriman
+                </button>
+            </div>
+        `;
+    }
+    
+    function renderHistoryPage() {
+        const customerOrders = allOrders.filter(o => o.customerId === currentCustomer.id);
+        return `
+            <h2 class="page-title">Riwayat Order</h2>
+            <div class="card-detail">
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>No Resi</th><th>Tgl Order</th><th>Jadwal</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody>
+                            ${customerOrders.map(o => `
+                                <tr>
+                                    <td>${o.noResi}</td>
+                                    <td>${o.tglOrder}</td>
+                                    <td>${o.scheduleDay || '-'}, ${o.scheduleDate || '-'}</td>
+                                    <td><span class="status-badge status-${o.status}">${getStatusText(o.status)}</span></td>
+                                    <td><a class="track-link" onclick="showTracking('${o.noResi}')">Detail</a></td>
+                                </tr>
+                            `).join('')}
+                            ${customerOrders.length === 0 ? '<tr><td colspan="5">Belum ada order</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+    
+    async function showTracking(resi) {
+        try {
+            const result = await fetchAPIAuth(`/customer/order/track/${resi}`);
+            if (result?.success) {
+                const order = result.order;
+                let html = `
+                    <div><strong>No Resi:</strong> ${order.noResi}</div>
+                    <div><strong>Status:</strong> <span class="status-badge status-${order.status}">${getStatusText(order.status)}</span></div>
+                    <div><strong>Pengirim:</strong> ${order.pengirim}<br>${order.pengirimAlamat || '-'}</div>
+                    <div><strong>Penerima:</strong> ${order.penerima}<br>${order.penerimaAlamat || '-'}</div>
+                    ${order.cancelReason ? `<div><strong>Alasan Batal:</strong> ${order.cancelReason}</div>` : ''}
+                    <h4 style="margin-top:16px;">Timeline:</h4>
+                    <div class="tracking-timeline">`;
+                
+                const timelineSteps = [];
+                if (order.status === 'diterima' || order.status === 'dijadwalkan' || order.status === 'proses_pickup' || order.status === 'proses_delivery' || order.status === 'selesai') {
+                    timelineSteps.push({ status: 'Diterima', date: order.created_at || order.tglOrder });
+                }
+                if (order.status === 'dijadwalkan' || order.status === 'proses_pickup' || order.status === 'proses_delivery' || order.status === 'selesai') {
+                    timelineSteps.push({ status: 'Dijadwalkan', date: order.scheduleDate });
+                }
+                if (order.status === 'proses_pickup' || order.status === 'proses_delivery' || order.status === 'selesai') {
+                    timelineSteps.push({ status: 'Proses', date: order.updated_at });
+                }
+                if (order.status === 'proses_delivery' || order.status === 'selesai') {
+                    timelineSteps.push({ status: 'Sedang Diantar', date: order.updated_at });
+                }
+                if (order.status === 'selesai') {
+                    timelineSteps.push({ status: 'Selesai', date: order.updated_at });
+                }
+                timelineSteps.forEach(step => {
+                    html += `<div class="tracking-step"><strong>${step.status}</strong><br>${step.date ? new Date(step.date).toLocaleString() : '-'}</div>`;
+                });
+                html += `</div><button class="btn-primary" style="margin-top:16px;" onclick="closeModal('trackingModal')">Tutup</button>`;
+                document.getElementById('trackingModalContent').innerHTML = html;
+                document.getElementById('trackingModal').style.display = 'flex';
+            } else {
+                alert('Order tidak ditemukan');
+            }
+        } catch (error) {
+            alert('Gagal melacak order');
+        }
+    }
+    
+    function renderProfilePage() {
+        return `
+            <h2 class="page-title">Profil Saya</h2>
+            <div class="card-detail">
+                <div class="form-group"><label>Nama Lengkap</label><input type="text" id="profileName" value="${currentCustomer.name}"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="profileEmail" value="${currentCustomer.email}"></div>
+                <div class="form-group"><label>No WhatsApp</label><input type="text" id="profilePhone" value="${currentCustomer.phone || ''}"></div>
+                <div class="form-group"><label>Password Baru</label><input type="password" id="profilePassword" placeholder="Kosongkan jika tidak diubah"></div>
+                <button class="btn-primary" onclick="updateProfile()">Simpan Perubahan</button>
+            </div>
+        `;
+    }
+    
+    async function updateProfile() {
+        const newName = document.getElementById('profileName').value;
+        const newEmail = document.getElementById('profileEmail').value;
+        const newPhone = document.getElementById('profilePhone').value;
+        const newPassword = document.getElementById('profilePassword').value;
+        
+        if (!newName || !newEmail) {
+            alert('Nama dan Email wajib diisi!');
+            return;
+        }
+        
+        const data = { name: newName, email: newEmail, phone: newPhone };
+        if (newPassword) data.password = newPassword;
+        
+        const result = await fetchAPIAuth(`/customer/profile/${currentCustomer.id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+        
+        if (result?.success) {
+            currentCustomer = result.customer;
+            localStorage.setItem('daka_customer', JSON.stringify(currentCustomer));
+            document.getElementById('customerName').innerText = currentCustomer.name;
+            document.getElementById('userAvatar').innerText = currentCustomer.name.charAt(0);
+            alert('Profil berhasil diupdate!');
+            showChatMain();
+        } else {
+            alert('Gagal mengupdate profil!');
+        }
+    }
+    
+    function getStatusText(status) {
+        const map = {
+            'diterima': 'Diterima',
+            'dijadwalkan': 'Dijadwalkan',
+            'proses_pickup': 'Proses',
+            'proses_delivery': 'Sedang Diantar',
+            'selesai': 'Selesai',
+            'dibatalkan': 'Dibatalkan'
+        };
+        return map[status] || status;
+    }
+    
+    function navigateTo(page) {
+        const chatMain = document.getElementById('chatMain');
+        const dynamicContent = document.getElementById('dynamicContent');
+        const menuBtns = document.querySelectorAll('.menu-btn');
+        const headerBtns = document.querySelectorAll('.header-btn');
+        
+        menuBtns.forEach(btn => {
+            if (btn.getAttribute('data-page') === page) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        headerBtns.forEach(btn => btn.classList.remove('active'));
+        
+        let content = '';
+        if (page === 'order') content = renderOrderForm();
+        else if (page === 'tracking') content = renderTrackingPage();
+        else if (page === 'cekongkir') content = renderCekOngkirPage();
+        else if (page === 'cekarea') content = renderCekAreaPage();
+        else if (page === 'history') content = renderHistoryPage();
+        else if (page === 'profile') content = renderProfilePage();
+        
+        if (content) {
+            chatMain.style.display = 'none';
+            dynamicContent.style.display = 'block';
+            dynamicContent.innerHTML = content;
+        }
+    }
+    
+    function openCancelModal(orderId) {
+        currentCancelOrderId = orderId;
+        document.getElementById('cancelModalContent').innerHTML = `
+            <div class="form-group"><label>Alasan Pembatalan</label>
+            <select id="cancelReason" style="width:100%; padding:12px; border-radius:12px;">
+                <option value="">Pilih alasan...</option>
+                <option value="Salah alamat">Salah alamat</option>
+                <option value="Batal pesan">Batal pesan</option>
+                <option value="Sudah tidak perlu">Sudah tidak perlu</option>
+                <option value="Lainnya">Lainnya</option>
+            </select></div>
+            <div class="form-group"><label>Catatan Tambahan</label><textarea id="cancelNote" rows="2" style="width:100%; padding:12px;"></textarea></div>
+            <button class="btn-danger" onclick="confirmCancel()" style="width:100%; padding:12px;">Batalkan Order</button>
+        `;
+        document.getElementById('cancelModal').style.display = 'flex';
+    }
+    
+    async function confirmCancel() {
+        const reason = document.getElementById('cancelReason').value;
+        const note = document.getElementById('cancelNote').value;
+        if (!reason) { alert('Pilih alasan!'); return; }
+        
+        const fullReason = note ? `${reason} - ${note}` : reason;
+        const result = await fetchAPIAuth(`/customer/order/${currentCancelOrderId}/cancel`, {
+            method: 'PUT',
+            body: JSON.stringify({ cancelReason: fullReason })
+        });
+        
+        if (result?.success) {
+            alert('Order berhasil dibatalkan!');
+            closeModal('cancelModal');
+            await loadOrders();
+            showChatMain();
+        } else {
+            alert(result?.message || 'Gagal membatalkan order!');
+        }
+    }
+    
+    function showRegister() {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'block';
+    }
+    
+    function showLogin() {
+        document.getElementById('registerForm').style.display = 'none';
+        document.getElementById('loginForm').style.display = 'block';
+    }
+    
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    function startAutoRefresh() { if (refreshInterval) clearInterval(refreshInterval); refreshInterval = setInterval(() => { loadOrders(); }, 10000); }
+    function startChatRefresh() { if (chatRefreshInterval) clearInterval(chatRefreshInterval); chatRefreshInterval = setInterval(() => { loadChatsData(); }, 5000); }
+    
+    const savedCustomer = localStorage.getItem('daka_customer');
+    if (savedCustomer) {
+        currentCustomer = JSON.parse(savedCustomer);
+        document.getElementById('authContainer').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'flex';
+        document.getElementById('customerName').innerText = currentCustomer.name;
+        document.getElementById('userAvatar').innerText = currentCustomer.name.charAt(0);
+        loadOrders();
+        loadChatsData();
+        startAutoRefresh();
+        startChatRefresh();
+    }
+    
+    window.handleLogin = handleLogin;
+    window.handleRegister = handleRegister;
+    window.handleLogout = handleLogout;
+    window.navigateTo = navigateTo;
+    window.showChatMain = showChatMain;
+    window.submitOrder = submitOrder;
+    window.trackOrder = trackOrder;
+    window.showTracking = showTracking;
+    window.openCancelModal = openCancelModal;
+    window.confirmCancel = confirmCancel;
+    window.sendChatMessage = sendChatMessage;
+    window.showRegister = showRegister;
+    window.showLogin = showLogin;
+    window.closeModal = closeModal;
+    window.toggleDarkMode = toggleDarkMode;
+    window.getCurrentLocation = getCurrentLocation;
+    window.updateProfile = updateProfile;
+    window.filterChats = filterChats;
+</script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Admin Keuangan - Daka Express | Financial Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* SEMUA CSS SAMA PERSIS SEPERTI FILE ASLI ANDA */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        body.dark-mode { background: #0f172a; color: #f1f5f9; }
+        body.dark-mode .card, body.dark-mode .top-bar, body.dark-mode .modal-content { background: #1e293b; }
+        
+        .top-bar {
+            background: white;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+        }
+        .logo-text h1 { font-size: 1.2rem; font-weight: 700; background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo-text p { font-size: 0.65rem; color: #64748b; }
+        
+        .right-header { display: flex; align-items: center; gap: 20px; }
+        .date-badge { background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 0.7rem; }
+        .admin-profile { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 6px 12px; border-radius: 30px; }
+        .admin-profile:hover { background: #f1f5f9; }
+        .admin-avatar {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+        .admin-info { text-align: right; }
+        .admin-name { font-weight: 600; font-size: 0.85rem; }
+        .admin-role { font-size: 0.65rem; color: #64748b; }
+        .btn-logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; }
+        .dark-toggle { background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 8px; border-radius: 50%; color: #64748b; }
+        
+        .main-container { padding: 20px 24px; max-width: 1600px; margin: 0 auto; }
+        
+        .hero-section { margin-bottom: 24px; }
+        .hero-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .hero-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+        body.dark-mode .hero-card { background: #1e293b; }
+        .hero-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .hero-info h4 { font-size: 0.7rem; color: #64748b; margin-bottom: 8px; }
+        .hero-info .value { font-size: 1.6rem; font-weight: 800; color: #10b981; }
+        .hero-icon { font-size: 2.2rem; color: #10b98120; }
+        
+        .filter-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        body.dark-mode .filter-bar { background: #1e293b; }
+        .filter-group { display: flex; align-items: center; gap: 8px; }
+        .filter-group label { font-size: 0.75rem; font-weight: 600; }
+        .filter-group input, .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            background: #f8fafc;
+        }
+        body.dark-mode .filter-group input, body.dark-mode .filter-group select { background: #334155; border-color: #475569; color: white; }
+        .btn-primary { background: #10b981; color: white; border: none; padding: 8px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.75rem; }
+        .btn-secondary { background: #64748b; color: white; border: none; padding: 8px 16px; border-radius: 10px; cursor: pointer; font-size: 0.7rem; }
+        
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+        }
+        body.dark-mode .card { background: #1e293b; }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .card-header h3 { font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+        .card-header h3 i { color: #10b981; }
+        
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-weight: 600; color: #10b981; }
+        body.dark-mode th { background: #334155; }
+        
+        .rekap-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .rekap-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        body.dark-mode .rekap-item { background: #334155; }
+        .rekap-label { font-size: 0.7rem; color: #64748b; }
+        .rekap-value { font-weight: 700; font-size: 0.85rem; }
+        .rekap-value.income { color: #10b981; }
+        .rekap-value.expense { color: #ef4444; }
+        
+        .chart-container { height: 300px; margin-top: 16px; }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.7rem; font-weight: 600; color: #10b981; }
+        .form-group input, .form-group select {
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .stat-mini {
+            text-align: center;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 16px;
+        }
+        body.dark-mode .stat-mini { background: #334155; }
+        .stat-mini h4 { font-size: 0.65rem; color: #64748b; margin-bottom: 8px; }
+        .stat-mini .value { font-size: 1.2rem; font-weight: 700; }
+        
+        @media (max-width: 1200px) {
+            .hero-cards { grid-template-columns: repeat(2, 1fr); }
+            .two-columns { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <div class="logo-area">
+        <div class="logo-icon">D</div>
+        <div class="logo-text">
+            <h1>DAKA Express</h1>
+            <p>Financial Management</p>
+        </div>
+    </div>
+    <div class="right-header">
+        <div class="date-badge" id="currentDate"></div>
+        <div class="admin-profile">
+            <div class="admin-info">
+                <div class="admin-name" id="adminName">Admin Keuangan</div>
+                <div class="admin-role">Finance Manager</div>
+            </div>
+            <div class="admin-avatar" id="adminAvatar">A</div>
+        </div>
+        <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <!-- HERO CARDS -->
+    <div class="hero-section">
+        <div class="hero-cards">
+            <div class="hero-card"><div class="hero-info"><h4>💰 Total Pendapatan</h4><div class="value" id="totalPendapatan">Rp 0</div></div><div class="hero-icon"><i class="fas fa-chart-line"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>📤 Total Pengeluaran</h4><div class="value" id="totalPengeluaran">Rp 0</div></div><div class="hero-icon"><i class="fas fa-chart-line"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>💵 Laba Bersih</h4><div class="value" id="labaBersih">Rp 0</div></div><div class="hero-icon"><i class="fas fa-chart-line"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>📦 Total Paket</h4><div class="value" id="totalPaket">0</div></div><div class="hero-icon"><i class="fas fa-box"></i></div></div>
+        </div>
+    </div>
+
+    <!-- FILTER TANGGAL -->
+    <div class="filter-bar">
+        <div class="filter-group"><label><i class="fas fa-calendar"></i> Dari</label><input type="date" id="startDate"></div>
+        <div class="filter-group"><label><i class="fas fa-calendar"></i> Sampai</label><input type="date" id="endDate"></div>
+        <button class="btn-primary" onclick="filterData()"><i class="fas fa-search"></i> Tampilkan</button>
+        <button class="btn-secondary" onclick="resetFilter()"><i class="fas fa-undo"></i> Reset</button>
+        <button class="btn-secondary" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
+        <button class="btn-secondary" onclick="printReport()"><i class="fas fa-print"></i> Print</button>
+    </div>
+
+    <!-- 2 KOLOM UTAMA -->
+    <div class="two-columns">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-money-bill-wave"></i> Rekap Pendapatan</h3>
+                <span class="date-range" id="pendapatanDateRange"></span>
+            </div>
+            <div class="rekap-grid" id="pendapatanGrid"></div>
+            <div class="stats-mini">
+                <div class="stat-mini"><h4>💳 Total Pendapatan</h4><div class="value" id="totalPendapatanMini">Rp 0</div></div>
+                <div class="stat-mini"><h4>📈 Rata-rata Harian</h4><div class="value" id="rataPendapatan">Rp 0</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-receipt"></i> Rekap Pengeluaran</h3>
+                <span class="date-range" id="pengeluaranDateRange"></span>
+            </div>
+            <div class="rekap-grid" id="pengeluaranGrid"></div>
+            <div class="stats-mini">
+                <div class="stat-mini"><h4>📤 Total Pengeluaran</h4><div class="value" id="totalPengeluaranMini">Rp 0</div></div>
+                <div class="stat-mini"><h4>📉 Rata-rata Harian</h4><div class="value" id="rataPengeluaran">Rp 0</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARIS KEDUA: HUTANG & PIUTANG + GRAFIK -->
+    <div class="two-columns">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-hand-holding-usd"></i> Hutang & Piutang</h3>
+            </div>
+            <div class="rekap-grid">
+                <div class="rekap-item"><span class="rekap-label">📉 Total Hutang</span><span class="rekap-value expense" id="totalHutang">Rp 0</span></div>
+                <div class="rekap-item"><span class="rekap-label">📈 Total Piutang</span><span class="rekap-value income" id="totalPiutang">Rp 0</span></div>
+                <div class="rekap-item"><span class="rekap-label">⚖️ Selisih (Hutang - Piutang)</span><span class="rekap-value" id="selisihHutangPiutang">Rp 0</span></div>
+                <div class="rekap-item"><span class="rekap-label">🏦 Saldo Bersih</span><span class="rekap-value income" id="saldoBersih">Rp 0</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-pie"></i> Grafik Pendapatan vs Pengeluaran</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="rekapChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARIS KETIGA: TABEL TRANSAKSI -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-list"></i> Detail Transaksi</h3>
+            <button class="btn-primary" onclick="openTambahTransaksi()" style="padding:6px 12px; font-size:0.7rem;"><i class="fas fa-plus"></i> Tambah Transaksi</button>
+        </div>
+        <div class="table-wrapper">
+            <table id="transaksiTable">
+                <thead>
+                    <tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="transaksiList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL TAMBAH TRANSAKSI -->
+<div id="transaksiModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Tambah Transaksi</h3><button class="close-modal" onclick="closeModal('transaksiModal')">&times;</button></div>
+        <div class="form-grid">
+            <div class="form-group"><label>Tanggal</label><input type="date" id="txTanggal"></div>
+            <div class="form-group"><label>Jenis</label><select id="txJenis"><option value="pendapatan">Pendapatan</option><option value="pengeluaran">Pengeluaran</option></select></div>
+            <div class="form-group"><label>Kategori</label><select id="txKategori"></select></div>
+            <div class="form-group"><label>Keterangan</label><input type="text" id="txKeterangan"></div>
+            <div class="form-group"><label>Nominal</label><input type="number" id="txNominal" placeholder="0"></div>
+        </div>
+        <button class="btn-primary" onclick="saveTransaksi()" style="margin-top:20px; width:100%;">Simpan</button>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:3000/api';
+    const token = localStorage.getItem('admin_token');
+    const role = localStorage.getItem('admin_role');
+    const adminName = localStorage.getItem('admin_name');
+    
+    if (!token || (role !== 'admin_keuangan' && role !== 'super_admin')) {
+        window.location.href = 'login.html';
+    }
+    
+    document.getElementById('adminName').innerText = adminName || 'Admin Keuangan';
+    document.getElementById('adminAvatar').innerText = (adminName || 'Admin Keuangan').charAt(0);
+    document.getElementById('currentDate').innerHTML = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    
+    // ========== DATA ==========
+    let allTransactions = [];
+    let chartInstance = null;
+    
+    // ========== FUNGSI API ==========
+    async function fetchAPI(endpoint, options = {}) {
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                ...options
+            });
+            return await response.json();
+        } catch(e) { 
+            console.error('API Error:', e); 
+            return null; 
+        }
+    }
+    
+    // ========== LOAD DATA ==========
+    async function loadAllData() {
+        try {
+            // Ambil semua transaksi
+            const transRes = await fetchAPI('/keuangan/transactions');
+            if (transRes?.success) {
+                allTransactions = transRes.transactions || [];
+            }
+            
+            // Ambil rekap pendapatan
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            let query = '';
+            if (start && end) query = `?startDate=${start}&endDate=${end}`;
+            
+            const pendapatanRes = await fetchAPI(`/keuangan/rekap/pendapatan${query}`);
+            if (pendapatanRes?.success) {
+                renderPendapatanFromAPI(pendapatanRes);
+            }
+            
+            const pengeluaranRes = await fetchAPI(`/keuangan/rekap/pengeluaran${query}`);
+            if (pengeluaranRes?.success) {
+                renderPengeluaranFromAPI(pengeluaranRes);
+            }
+            
+            const labaRes = await fetchAPI(`/keuangan/laba-rugi${query}`);
+            if (labaRes?.success) {
+                updateLabaRugi(labaRes);
+            }
+            
+            renderTransaksiTable(allTransactions);
+            updateChartsFromData(allTransactions);
+            updateHeroCardsFromData(allTransactions);
+            
+        } catch (error) {
+            console.error('Error loading data:', error);
+        }
+    }
+    
+    function renderPendapatanFromAPI(data) {
+        const rekap = data.rekap || {};
+        const total = data.total || 0;
+        
+        document.getElementById('pendapatanGrid').innerHTML = `
+            <div class="rekap-item"><span class="rekap-label">💵 Tunai</span><span class="rekap-value income">Rp ${(rekap.Tunai || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">📱 Qris</span><span class="rekap-value income">Rp ${(rekap.Qris || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🏦 Transfer</span><span class="rekap-value income">Rp ${(rekap.Transfer || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🏢 Corporate</span><span class="rekap-value income">Rp ${(rekap.Corporate || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">💳 Paylater</span><span class="rekap-value income">Rp ${(rekap.Paylater || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🎯 Program Lain</span><span class="rekap-value income">Rp ${(rekap.ProgramLain || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🗺️ Kulonprogo</span><span class="rekap-value income">Rp ${(rekap.Kulonprogo || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🏞️ Klaten</span><span class="rekap-value income">Rp ${(rekap.Klaten || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">💸 COD</span><span class="rekap-value income">Rp ${(rekap.COD || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🚛 Kargo</span><span class="rekap-value income">Rp ${(rekap.Kargo || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">⚖️ Per Kg</span><span class="rekap-value income">Rp ${(rekap.PerKg || 0).toLocaleString()}</span></div>
+        `;
+        
+        document.getElementById('totalPendapatanMini').innerHTML = `Rp ${total.toLocaleString()}`;
+        document.getElementById('totalPendapatan').innerHTML = `Rp ${total.toLocaleString()}`;
+        
+        const totalHari = [...new Set(allTransactions.filter(t => t.jenis === 'pendapatan').map(t => t.tanggal))].length || 1;
+        const rataRata = total / totalHari;
+        document.getElementById('rataPendapatan').innerHTML = `Rp ${Math.round(rataRata).toLocaleString()}`;
+    }
+    
+    function renderPengeluaranFromAPI(data) {
+        const rekap = data.rekap || {};
+        const total = data.total || 0;
+        
+        document.getElementById('pengeluaranGrid').innerHTML = `
+            <div class="rekap-item"><span class="rekap-label">⛽ Operasional</span><span class="rekap-value expense">Rp ${(rekap.Operasional || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">💰 Kasbon</span><span class="rekap-value expense">Rp ${(rekap.Kasbon || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">🛒 Belanja Lain</span><span class="rekap-value expense">Rp ${(rekap.BelanjaLain || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">📆 Bulanan</span><span class="rekap-value expense">Rp ${(rekap.Bulanan || 0).toLocaleString()}</span></div>
+            <div class="rekap-item"><span class="rekap-label">📉 Hutang</span><span class="rekap-value expense">Rp ${(rekap.Hutang || 0).toLocaleString()}</span></div>
+        `;
+        
+        document.getElementById('totalPengeluaranMini').innerHTML = `Rp ${total.toLocaleString()}`;
+        document.getElementById('totalPengeluaran').innerHTML = `Rp ${total.toLocaleString()}`;
+        
+        const totalHari = [...new Set(allTransactions.filter(t => t.jenis === 'pengeluaran').map(t => t.tanggal))].length || 1;
+        const rataRata = total / totalHari;
+        document.getElementById('rataPengeluaran').innerHTML = `Rp ${Math.round(rataRata).toLocaleString()}`;
+    }
+    
+    function updateLabaRugi(data) {
+        const hutang = allTransactions.filter(t => t.jenis === 'pengeluaran' && t.kategori === 'Hutang').reduce((a,b) => a + b.nominal, 0);
+        const piutang = allTransactions.filter(t => t.jenis === 'pendapatan' && t.kategori === 'Piutang').reduce((a,b) => a + b.nominal, 0);
+        
+        document.getElementById('totalHutang').innerHTML = `Rp ${hutang.toLocaleString()}`;
+        document.getElementById('totalPiutang').innerHTML = `Rp ${piutang.toLocaleString()}`;
+        document.getElementById('selisihHutangPiutang').innerHTML = `Rp ${(hutang - piutang).toLocaleString()}`;
+        document.getElementById('saldoBersih').innerHTML = `Rp ${(data.laba || 0).toLocaleString()}`;
+        document.getElementById('labaBersih').innerHTML = `Rp ${(data.laba || 0).toLocaleString()}`;
+    }
+    
+    function updateHeroCardsFromData(data) {
+        const totalPaket = data.filter(t => t.jenis === 'pendapatan').length;
+        document.getElementById('totalPaket').innerHTML = totalPaket;
+    }
+    
+    function renderTransaksiTable(transactions) {
+        const tbody = document.getElementById('transaksiList');
+        if (!transactions || transactions.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada transaksi</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = transactions.map(t => `
+            <tr>
+                <td>${t.tanggal}</td>
+                <td><span style="color:${t.jenis === 'pendapatan' ? '#10b981' : '#ef4444'}">${t.jenis === 'pendapatan' ? '📥 Pendapatan' : '📤 Pengeluaran'}</span></td>
+                <td>${t.kategori}</td>
+                <td>${t.keterangan || '-'}</td>
+                <td>Rp ${t.nominal.toLocaleString()}</td>
+                <td><button class="btn-secondary" style="background:#ef4444; padding:4px 8px;" onclick="deleteTransaksi(${t.id})">Hapus</button></td>
+            </tr>
+        `).join('');
+    }
+    
+    function updateChartsFromData(data) {
+        const pendapatanPerKategori = {};
+        const pengeluaranPerKategori = {};
+        
+        data.filter(t => t.jenis === 'pendapatan').forEach(t => {
+            pendapatanPerKategori[t.kategori] = (pendapatanPerKategori[t.kategori] || 0) + t.nominal;
+        });
+        data.filter(t => t.jenis === 'pengeluaran').forEach(t => {
+            pengeluaranPerKategori[t.kategori] = (pengeluaranPerKategori[t.kategori] || 0) + t.nominal;
+        });
+        
+        const labels = [...new Set([...Object.keys(pendapatanPerKategori), ...Object.keys(pengeluaranPerKategori)])];
+        const pendapatanData = labels.map(l => pendapatanPerKategori[l] || 0);
+        const pengeluaranData = labels.map(l => pengeluaranPerKategori[l] || 0);
+        
+        const ctx = document.getElementById('rekapChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Pendapatan', data: pendapatanData, backgroundColor: '#10b981', borderRadius: 8 },
+                    { label: 'Pengeluaran', data: pengeluaranData, backgroundColor: '#ef4444', borderRadius: 8 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+        });
+    }
+    
+    // ========== FILTER ==========
+    function getDateRange() {
+        let start = document.getElementById('startDate').value;
+        let end = document.getElementById('endDate').value;
+        if (!start && !end) {
+            start = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
+            end = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').value = start;
+            document.getElementById('endDate').value = end;
+        }
+        return { start, end };
+    }
+    
+    async function filterData() {
+        const { start, end } = getDateRange();
+        
+        // Filter transaksi berdasarkan tanggal
+        const filtered = allTransactions.filter(t => t.tanggal >= start && t.tanggal <= end);
+        
+        // Ambil rekap dari API dengan filter
+        const pendapatanRes = await fetchAPI(`/keuangan/rekap/pendapatan?startDate=${start}&endDate=${end}`);
+        if (pendapatanRes?.success) {
+            renderPendapatanFromAPI(pendapatanRes);
+        }
+        
+        const pengeluaranRes = await fetchAPI(`/keuangan/rekap/pengeluaran?startDate=${start}&endDate=${end}`);
+        if (pengeluaranRes?.success) {
+            renderPengeluaranFromAPI(pengeluaranRes);
+        }
+        
+        const labaRes = await fetchAPI(`/keuangan/laba-rugi?startDate=${start}&endDate=${end}`);
+        if (labaRes?.success) {
+            updateLabaRugi(labaRes);
+        }
+        
+        renderTransaksiTable(filtered);
+        updateChartsFromData(filtered);
+        updateHeroCardsFromData(filtered);
+        
+        document.getElementById('pendapatanDateRange').innerHTML = `${start} - ${end}`;
+        document.getElementById('pengeluaranDateRange').innerHTML = `${start} - ${end}`;
+    }
+    
+    function resetFilter() {
+        const start = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
+        const end = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').value = start;
+        document.getElementById('endDate').value = end;
+        filterData();
+    }
+    
+    // ========== CRUD TRANSAKSI ==========
+    function openTambahTransaksi() {
+        document.getElementById('txTanggal').value = new Date().toISOString().split('T')[0];
+        updateKategoriDropdown();
+        document.getElementById('transaksiModal').style.display = 'flex';
+    }
+    
+    function updateKategoriDropdown() {
+        const jenis = document.getElementById('txJenis').value;
+        const kategoriSelect = document.getElementById('txKategori');
+        let options = [];
+        if (jenis === 'pendapatan') {
+            options = ['Tunai', 'Qris', 'Transfer', 'Corporate', 'Paylater', 'Program Lain', 'Kulonprogo', 'Klaten', 'COD', 'Kargo', 'Per Kg', 'Piutang'];
+        } else {
+            options = ['Operasional', 'Kasbon', 'Belanja Lain', 'Bulanan', 'Hutang'];
+        }
+        kategoriSelect.innerHTML = options.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+    }
+    
+    document.getElementById('txJenis').addEventListener('change', updateKategoriDropdown);
+    
+    async function saveTransaksi() {
+        const data = {
+            tanggal: document.getElementById('txTanggal').value,
+            jenis: document.getElementById('txJenis').value,
+            kategori: document.getElementById('txKategori').value,
+            keterangan: document.getElementById('txKeterangan').value,
+            nominal: parseInt(document.getElementById('txNominal').value)
+        };
+        
+        if (!data.tanggal || !data.nominal) { 
+            alert('Isi tanggal dan nominal!'); 
+            return; 
+        }
+        
+        const result = await fetchAPI('/keuangan/transactions', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+        
+        if (result?.success) {
+            alert('Transaksi berhasil ditambahkan!');
+            closeModal('transaksiModal');
+            await loadAllData();
+            filterData();
+            document.getElementById('txKeterangan').value = '';
+            document.getElementById('txNominal').value = '';
+        } else {
+            alert(result?.message || 'Gagal menambahkan transaksi!');
+        }
+    }
+    
+    async function deleteTransaksi(id) {
+        if (confirm('Yakin hapus transaksi ini?')) {
+            const result = await fetchAPI(`/keuangan/transactions/${id}`, { method: 'DELETE' });
+            if (result?.success) {
+                alert('Transaksi berhasil dihapus!');
+                await loadAllData();
+                filterData();
+            } else {
+                alert(result?.message || 'Gagal menghapus transaksi!');
+            }
+        }
+    }
+    
+    // ========== EXPORT & PRINT ==========
+    function exportToExcel() {
+        const { start, end } = getDateRange();
+        const filtered = allTransactions.filter(t => t.tanggal >= start && t.tanggal <= end);
+        let csv = "Tanggal,Jenis,Kategori,Keterangan,Nominal\n";
+        filtered.forEach(t => {
+            csv += `${t.tanggal},${t.jenis},${t.kategori},${t.keterangan || '-'},${t.nominal}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `laporan_keuangan_${start}_${end}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+    
+    function printReport() { window.print(); }
+    
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    
+    // ========== INIT ==========
+    loadAllData();
+</script>
+</body>
+</html>

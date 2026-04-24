@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Daka Express - Kurir Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; color: #1e293b; transition: all 0.3s; }
+        body.dark-mode { background: #0f172a; color: #f1f5f9; }
+        body.dark-mode .card, body.dark-mode .sidebar, body.dark-mode .top-bar { background: #1e293b; }
+        
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: left 0.3s;
+        }
+        .sidebar .logo { padding: 24px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #0D9488 0%, #F59E0B 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+        .logo-icon span { font-size: 1.8rem; font-weight: 800; color: white; }
+        .sidebar .logo h2 { font-size: 1.4rem; }
+        .sidebar .logo h2 span { color: #F59E0B; }
+        .sidebar .menu { list-style: none; padding: 20px 16px; }
+        .sidebar .menu li { margin-bottom: 8px; }
+        .sidebar .menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .sidebar .menu a:hover { background: rgba(13,148,136,0.2); color: #0D9488; }
+        .sidebar .menu .active a { background: #0D9488; color: white; }
+        
+        .main-content { margin-left: 280px; min-height: 100vh; }
+        .top-bar {
+            background: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        .page-title h2 { font-size: 1.3rem; color: #0D9488; }
+        .main-container { padding: 24px 32px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        body.dark-mode .stat-card { background: #1e293b; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card h3 { font-size: 1.8rem; font-weight: 700; color: #0D9488; }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        body.dark-mode .card { background: #1e293b; }
+        .order-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #0D9488;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        body.dark-mode .order-card { background: #1e293b; }
+        .order-card.pickup { border-left-color: #F59E0B; }
+        .order-card.delivery { border-left-color: #10b981; }
+        .order-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .order-resi { font-weight: 700; }
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-progress { background: #dbeafe; color: #2563eb; }
+        .status-done { background: #d1fae5; color: #059669; }
+        .order-detail { font-size: 0.8rem; color: #64748b; margin: 8px 0; }
+        .order-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .btn-sm {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .btn-primary { background: #0D9488; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .avatar {
+            width: 40px; height: 40px;
+            background: #0D9488;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .logout-btn { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+        .dark-toggle { background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+        .menu-toggle { display: none; position: fixed; top: 15px; left: 15px; background: #0D9488; color: white; border: none; padding: 10px 15px; border-radius: 10px; z-index: 101; cursor: pointer; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            width: 90%;
+            max-width: 500px;
+        }
+        body.dark-mode .modal-content { background: #1e293b; }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .photo-preview { margin-top: 10px; }
+        .photo-preview img { max-width: 100%; border-radius: 12px; }
+        
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .sidebar { left: -280px; }
+            .sidebar.open { left: 0; }
+            .main-content { margin-left: 0; }
+            .main-container { padding: 16px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="auth-container" style="display: flex; min-height: 100vh; align-items: center; justify-content: center; background: linear-gradient(135deg, #0D9488 0%, #F59E0B 100%);">
+    <div class="auth-card" style="background: white; border-radius: 32px; padding: 48px; max-width: 420px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
+        <div class="logo" style="text-align: center; margin-bottom: 32px;">
+            <h1 style="font-size: 1.8rem; color: #0D9488;">DAKA <span style="color: #F59E0B;">Express</span></h1>
+            <p>Kurir Panel</p>
+        </div>
+        <div class="input-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Email</label>
+            <input type="text" id="loginEmail" placeholder="kurir@daka.com" style="width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 16px; font-size: 1rem;">
+        </div>
+        <div class="input-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Password</label>
+            <input type="password" id="loginPassword" placeholder="******" style="width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 16px; font-size: 1rem;">
+        </div>
+        <button class="btn-primary" onclick="login()" style="width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 16px; font-size: 1rem; font-weight: 600; cursor: pointer;">Login</button>
+        <p style="text-align:center; margin-top:20px;">Demo: kurir@daka.com / 123456</p>
+    </div>
+</div>
+
+<!-- MAIN PANEL -->
+<div id="kurirPanel" style="display:none;">
+    <div class="sidebar" id="sidebar">
+        <div class="logo"><div class="logo-icon"><span>D</span></div><h2>DAKA <span>Express</span></h2><p>Kurir Panel</p></div>
+        <ul class="menu">
+            <li class="active" data-page="dashboard"><a onclick="showPage('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li data-page="pickup"><a onclick="showPage('pickup')"><i class="fas fa-box"></i> Pickup</a></li>
+            <li data-page="delivery"><a onclick="showPage('delivery')"><i class="fas fa-truck"></i> Delivery</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title"><h2><i class="fas fa-truck"></i> Kurir Panel</h2></div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <div class="avatar" id="kurirAvatar">K</div>
+                <span id="kurirName">Kurir</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+                <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div id="page-dashboard" class="page-content">
+                <div class="stats-grid" id="dashboardStats"></div>
+            </div>
+            <div id="page-pickup" class="page-content" style="display:none;"><div id="pickupListContainer"></div></div>
+            <div id="page-delivery" class="page-content" style="display:none;"><div id="deliveryListContainer"></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+<div id="photoModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Upload Foto Bukti</h3><button class="close-modal" onclick="closeModal('photoModal')">&times;</button></div>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="width:100%; margin-bottom:16px;">
+        <div id="photoPreview" class="photo-preview"></div>
+        <button class="btn-success" onclick="submitPhoto()" style="width:100%; margin-top:16px;">Kirim & Selesai</button>
+    </div>
+</div>
+
+<div id="cancelModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Batalkan Order</h3><button class="close-modal" onclick="closeModal('cancelModal')">&times;</button></div>
+        <div id="cancelModalContent"></div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:3000/api';
+    
+    let currentKurir = null;
+    let allPickupOrders = [];
+    let allDeliveryOrders = [];
+    let refreshInterval = null;
+    let currentActionOrder = null;
+    let currentActionType = null;
+    let currentPhotoData = null;
+    
+    // ========== FUNGSI API ==========
+    async function fetchAPI(endpoint, options = {}) {
+        const token = localStorage.getItem('kurir_token');
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': token ? `Bearer ${token}` : ''
+                },
+                ...options
+            });
+            return await response.json();
+        } catch(e) { 
+            console.error('API Error:', e); 
+            return null; 
+        }
+    }
+    
+    // ========== LOGIN ==========
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        
+        if (!email || !password) {
+            alert('Isi email dan password!');
+            return;
+        }
+        
+        const result = await fetchAPI('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password })
+        });
+        
+        if (result?.success && (result.data.role === 'kurir' || result.data.role === 'admin_kurir')) {
+            currentKurir = result.data;
+            localStorage.setItem('kurir_token', result.token);
+            localStorage.setItem('daka_kurir_logged', JSON.stringify(currentKurir));
+            
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('kurirPanel').style.display = 'block';
+            document.getElementById('kurirName').innerText = currentKurir.name;
+            document.getElementById('kurirAvatar').innerText = currentKurir.name.charAt(0);
+            
+            await loadAllData();
+            startAutoRefresh();
+            showPage('dashboard');
+        } else {
+            alert(result?.message || 'Login gagal! Periksa email dan password.');
+        }
+    }
+    
+    function logout() {
+        currentKurir = null;
+        localStorage.removeItem('kurir_token');
+        localStorage.removeItem('daka_kurir_logged');
+        document.getElementById('kurirPanel').style.display = 'none';
+        document.getElementById('loginPage').style.display = 'flex';
+        if (refreshInterval) clearInterval(refreshInterval);
+    }
+    
+    // ========== LOAD DATA ==========
+    async function loadAllData() {
+        if (!currentKurir) return;
+        
+        try {
+            const pickupRes = await fetchAPI('/kurir/pickup');
+            if (pickupRes?.success) {
+                allPickupOrders = pickupRes.orders || [];
+            }
+            
+            const deliveryRes = await fetchAPI('/kurir/delivery');
+            if (deliveryRes?.success) {
+                allDeliveryOrders = deliveryRes.orders || [];
+            }
+            
+            const statsRes = await fetchAPI('/kurir/stats');
+            if (statsRes?.success) {
+                updateStats(statsRes.stats);
+            }
+            
+            renderPickupList();
+            renderDeliveryList();
+        } catch (error) {
+            console.error('Error loading data:', error);
+        }
+    }
+    
+    function updateStats(stats) {
+        document.getElementById('dashboardStats').innerHTML = `
+            <div class="stat-card" onclick="showPage('pickup')"><h3>${stats?.totalPickup || 0}</h3><p>📦 Pickup</p></div>
+            <div class="stat-card" onclick="showPage('delivery')"><h3>${stats?.totalDelivery || 0}</h3><p>🚚 Delivery</p></div>
+            <div class="stat-card"><h3>${stats?.pickupProgress || 0}</h3><p>🔄 Pickup Progress</p></div>
+            <div class="stat-card"><h3>${stats?.deliveryProgress || 0}</h3><p>🔄 Delivery Progress</p></div>
+        `;
+    }
+    
+    function renderPickupList() {
+        const container = document.getElementById('pickupListContainer');
+        if (allPickupOrders.length === 0) {
+            container.innerHTML = '<div class="card"><p style="text-align:center;">✨ Tidak ada order pickup ✨</p></div>';
+            return;
+        }
+        
+        container.innerHTML = allPickupOrders.map(order => `
+            <div class="order-card pickup">
+                <div class="order-header">
+                    <span class="order-resi">📦 ${order.noResi}</span>
+                    <span class="order-status ${order.pickupStatus === 'progress' ? 'status-progress' : 'status-pending'}">
+                        ${order.pickupStatus === 'progress' ? 'Dalam Perjalanan' : 'Menunggu'}
+                    </span>
+                </div>
+                <div class="order-detail"><i class="fas fa-user"></i> Pengirim: ${order.pengirim} (${order.pengirimTelp || '-'})</div>
+                <div class="order-detail"><i class="fas fa-map-marker-alt"></i> Alamat: ${order.pengirimAlamat || '-'}</div>
+                <div class="order-actions">
+                    ${order.pickupStatus === 'progress' ? 
+                        `<button class="btn-sm btn-success" onclick="openPhotoModal(${order.id}, 'pickup')"><i class="fas fa-camera"></i> Foto & Selesai</button>` :
+                        `<button class="btn-sm btn-primary" onclick="startPickup(${order.id})"><i class="fas fa-play"></i> Mulai Pickup</button>`
+                    }
+                    <button class="btn-sm btn-danger" onclick="openCancelModal(${order.id}, 'pickup')"><i class="fas fa-times"></i> Batal</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function renderDeliveryList() {
+        const container = document.getElementById('deliveryListContainer');
+        if (allDeliveryOrders.length === 0) {
+            container.innerHTML = '<div class="card"><p style="text-align:center;">✨ Tidak ada order delivery ✨</p></div>';
+            return;
+        }
+        
+        container.innerHTML = allDeliveryOrders.map(order => `
+            <div class="order-card delivery">
+                <div class="order-header">
+                    <span class="order-resi">🚚 ${order.noResi}</span>
+                    <span class="order-status ${order.deliveryStatus === 'progress' ? 'status-progress' : 'status-pending'}">
+                        ${order.deliveryStatus === 'progress' ? 'Dalam Perjalanan' : 'Menunggu'}
+                    </span>
+                </div>
+                <div class="order-detail"><i class="fas fa-user-friends"></i> Penerima: ${order.penerima} (${order.penerimaTelp || '-'})</div>
+                <div class="order-detail"><i class="fas fa-map-marker-alt"></i> Alamat: ${order.penerimaAlamat || '-'}</div>
+                <div class="order-actions">
+                    ${order.deliveryStatus === 'progress' ? 
+                        `<button class="btn-sm btn-success" onclick="openPhotoModal(${order.id}, 'delivery')"><i class="fas fa-camera"></i> Foto & Selesai</button>` :
+                        `<button class="btn-sm btn-primary" onclick="startDelivery(${order.id})"><i class="fas fa-play"></i> Mulai Delivery</button>`
+                    }
+                    <button class="btn-sm btn-danger" onclick="openCancelModal(${order.id}, 'delivery')"><i class="fas fa-times"></i> Batal</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // ========== ORDER ACTIONS ==========
+    async function startPickup(orderId) {
+        const result = await fetchAPI(`/kurir/pickup/${orderId}/start`, { method: 'PUT' });
+        if (result?.success) {
+            alert('Pickup dimulai!');
+            await loadAllData();
+        } else {
+            alert(result?.message || 'Gagal memulai pickup!');
+        }
+    }
+    
+    async function startDelivery(orderId) {
+        const result = await fetchAPI(`/kurir/delivery/${orderId}/start`, { method: 'PUT' });
+        if (result?.success) {
+            alert('Delivery dimulai!');
+            await loadAllData();
+        } else {
+            alert(result?.message || 'Gagal memulai delivery!');
+        }
+    }
+    
+    function openPhotoModal(orderId, type) {
+        currentActionOrder = orderId;
+        currentActionType = type;
+        document.getElementById('photoModal').style.display = 'flex';
+        document.getElementById('photoPreview').innerHTML = '';
+        document.getElementById('photoInput').value = '';
+        currentPhotoData = null;
+    }
+    
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                currentPhotoData = event.target.result;
+                document.getElementById('photoPreview').innerHTML = `<img src="${currentPhotoData}" style="max-width:100%; border-radius:12px;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    async function submitPhoto() {
+        if (!currentPhotoData) { alert('Harap ambil foto!'); return; }
+        
+        const endpoint = currentActionType === 'pickup' 
+            ? `/kurir/pickup/${currentActionOrder}/complete` 
+            : `/kurir/delivery/${currentActionOrder}/complete`;
+        
+        const result = await fetchAPI(endpoint, {
+            method: 'PUT',
+            body: JSON.stringify({ photo: currentPhotoData })
+        });
+        
+        if (result?.success) {
+            alert(`${currentActionType === 'pickup' ? 'Pickup' : 'Delivery'} selesai!`);
+            closeModal('photoModal');
+            await loadAllData();
+        } else {
+            alert(result?.message || 'Gagal menyelesaikan order!');
+        }
+    }
+    
+    function openCancelModal(orderId, type) {
+        currentActionOrder = orderId;
+        currentActionType = type;
+        document.getElementById('cancelModalContent').innerHTML = `
+            <div class="input-group"><label>Alasan Pembatalan</label>
+            <select id="cancelReason" style="width:100%; padding:12px; border-radius:12px;">
+                <option value="">Pilih alasan...</option>
+                <option value="Alamat tidak ditemukan">Alamat tidak ditemukan</option>
+                <option value="Penerima tidak ada">Penerima tidak ada</option>
+                <option value="Kendala teknis">Kendala teknis</option>
+                <option value="Lainnya">Lainnya</option>
+            </select></div>
+            <div class="input-group"><label>Catatan</label><textarea id="cancelNote" rows="2" style="width:100%; padding:12px; border-radius:12px;"></textarea></div>
+            <button class="btn-danger" onclick="confirmCancelOrder()" style="width:100%; padding:12px;">Batalkan Order</button>
+        `;
+        document.getElementById('cancelModal').style.display = 'flex';
+    }
+    
+    async function confirmCancelOrder() {
+        const reason = document.getElementById('cancelReason').value;
+        const note = document.getElementById('cancelNote').value;
+        if (!reason) { alert('Pilih alasan!'); return; }
+        
+        const fullReason = note ? `${reason} - ${note}` : reason;
+        const result = await fetchAPI(`/kurir/orders/${currentActionOrder}/cancel`, {
+            method: 'PUT',
+            body: JSON.stringify({ cancelReason: fullReason })
+        });
+        
+        if (result?.success) {
+            alert('Order dibatalkan!');
+            closeModal('cancelModal');
+            await loadAllData();
+        } else {
+            alert(result?.message || 'Gagal membatalkan order!');
+        }
+    }
+    
+    // ========== NAVIGATION ==========
+    function showPage(page) {
+        document.querySelectorAll('.page-content').forEach(p => p.style.display = 'none');
+        document.getElementById(`page-${page}`).style.display = 'block';
+        document.querySelectorAll('.menu li').forEach(li => li.classList.remove('active'));
+        document.querySelector(`.menu li[data-page="${page}"]`).classList.add('active');
+        
+        if (page === 'dashboard') {
+            loadAllData();
+        }
+    }
+    
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    function startAutoRefresh() { if (refreshInterval) clearInterval(refreshInterval); refreshInterval = setInterval(loadAllData, 10000); }
+    
+    // ========== INIT ==========
+    const savedKurir = localStorage.getItem('daka_kurir_logged');
+    if (savedKurir) {
+        currentKurir = JSON.parse(savedKurir);
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('kurirPanel').style.display = 'block';
+        document.getElementById('kurirName').innerText = currentKurir.name;
+        document.getElementById('kurirAvatar').innerText = currentKurir.name.charAt(0);
+        loadAllData();
+        startAutoRefresh();
+        showPage('dashboard');
+    }
+    
+    // SIDEBAR TOGGLE
+    document.getElementById('menuToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+    });
+    
+    // Expose functions
+    window.login = login;
+    window.logout = logout;
+    window.showPage = showPage;
+    window.closeModal = closeModal;
+    window.toggleDarkMode = toggleDarkMode;
+    window.openPhotoModal = openPhotoModal;
+    window.submitPhoto = submitPhoto;
+    window.startPickup = startPickup;
+    window.startDelivery = startDelivery;
+    window.openCancelModal = openCancelModal;
+    window.confirmCancelOrder = confirmCancelOrder;
+</script>
+</body>
+</html>

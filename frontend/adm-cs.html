@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin CS - Daka Express | Customer Service Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: #1e293b;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        body.dark-mode {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        body.dark-mode .top-bar {
+            background: #1e293b;
+            border-bottom-color: #334155;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.65rem;
+            color: #64748b;
+        }
+
+        .right-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #64748b;
+            padding: 8px;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .notification-bell:hover {
+            background: #f1f5f9;
+            color: #f59e0b;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #ef4444;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+
+        .admin-profile:hover {
+            background: #f1f5f9;
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+
+        .admin-info {
+            text-align: right;
+        }
+
+        .admin-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .admin-role {
+            font-size: 0.65rem;
+            color: #64748b;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        .dark-toggle {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            color: #64748b;
+        }
+
+        .dark-toggle:hover {
+            background: #f1f5f9;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 70px);
+            padding: 16px;
+            gap: 16px;
+            overflow: hidden;
+        }
+
+        .hero-section {
+            flex-shrink: 0;
+        }
+
+        .hero-cards {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 16px;
+        }
+
+        .hero-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        body.dark-mode .hero-card {
+            background: #1e293b;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .hero-info h4 {
+            font-size: 0.65rem;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .hero-info .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f59e0b;
+        }
+
+        .hero-icon {
+            font-size: 2rem;
+            color: #f59e0b20;
+        }
+
+        .four-columns {
+            display: flex;
+            gap: 16px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .chat-list-panel {
+            width: 280px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .chat-list-panel {
+            background: #1e293b;
+        }
+
+        .chat-list-header {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .chat-list-header h3 {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-search {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .chat-search input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            background: #f8fafc;
+        }
+
+        body.dark-mode .chat-search input {
+            background: #334155;
+            border-color: #475569;
+            color: white;
+        }
+
+        .chat-items {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        .chat-item:hover {
+            background: #f8fafc;
+        }
+
+        body.dark-mode .chat-item:hover {
+            background: #334155;
+        }
+
+        .chat-item.active {
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            position: relative;
+            font-size: 0.8rem;
+        }
+
+        .chat-online {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-time {
+            font-size: 0.55rem;
+            color: #94a3b8;
+        }
+
+        .chat-lastmsg {
+            font-size: 0.65rem;
+            color: #64748b;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+
+        .unread-badge {
+            background: #f59e0b;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 6px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+
+        .chat-area-panel {
+            flex: 1;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .chat-area-panel {
+            background: #1e293b;
+        }
+
+        .chat-area-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-customer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-customer-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .chat-customer-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .chat-customer-status {
+            font-size: 0.6rem;
+            color: #10b981;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-actions button {
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: #64748b;
+            padding: 5px;
+            border-radius: 6px;
+        }
+
+        .chat-actions button:hover {
+            background: #f1f5f9;
+            color: #f59e0b;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f8fafc;
+        }
+
+        body.dark-mode .chat-messages {
+            background: #0f172a;
+        }
+
+        .message {
+            display: flex;
+            max-width: 75%;
+        }
+
+        .message.customer {
+            align-self: flex-start;
+        }
+
+        .message.admin {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 8px 12px;
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .message.customer .message-bubble {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.admin .message-bubble {
+            background: #f59e0b;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-text {
+            font-size: 0.8rem;
+        }
+
+        .message-time {
+            font-size: 0.55rem;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .auto-reply {
+            background: #e0e7ff;
+            color: #4f46e5;
+            border-left: 3px solid #4f46e5;
+            font-style: italic;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin: 8px 0;
+        }
+
+        .chat-input-area {
+            padding: 12px 16px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            font-size: 0.8rem;
+            background: #f8fafc;
+        }
+
+        body.dark-mode .chat-input-area input {
+            background: #334155;
+            border-color: #475569;
+            color: white;
+        }
+
+        .chat-input-area button {
+            background: #f59e0b;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 24px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .file-attach {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #64748b;
+            padding: 6px;
+            border-radius: 50%;
+        }
+
+        .file-attach:hover {
+            background: #f1f5f9;
+            color: #f59e0b;
+        }
+
+        .order-panel {
+            width: 300px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .order-panel {
+            background: #1e293b;
+        }
+
+        .order-header {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .order-header h3 {
+            font-size: 0.85rem;
+        }
+
+        .order-filter {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .order-filter input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.7rem;
+        }
+
+        .order-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .order-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        body.dark-mode .order-card {
+            background: #334155;
+        }
+
+        .order-card:hover {
+            transform: translateX(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-resi {
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: #f59e0b;
+        }
+
+        .order-customer {
+            font-size: 0.65rem;
+            color: #64748b;
+            margin: 4px 0;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            margin-top: 6px;
+        }
+
+        .status-diterima { background: #dbeafe; color: #2563eb; }
+        .status-dijadwalkan { background: #d1fae5; color: #059669; }
+        .status-proses_pickup { background: #fed7aa; color: #c2410c; }
+        .status-proses_delivery { background: #fef3c7; color: #d97706; }
+        .status-selesai { background: #d1fae5; color: #059669; }
+        .status-dibatalkan { background: #fee2e2; color: #dc2626; }
+
+        .order-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: white;
+            min-width: 130px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            z-index: 20;
+        }
+
+        body.dark-mode .dropdown-content {
+            background: #1e293b;
+        }
+
+        .dropdown-content a {
+            padding: 8px 12px;
+            display: block;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background: #f1f5f9;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .summary-panel {
+            width: 260px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .summary-panel {
+            background: #1e293b;
+        }
+
+        .summary-header {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-header h3 {
+            font-size: 0.85rem;
+        }
+
+        .summary-content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-item .label {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+
+        .summary-item .value {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        body.dark-mode .modal-content {
+            background: #1e293b;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            z-index: 200;
+            display: none;
+        }
+
+        body.dark-mode .notification-dropdown {
+            background: #1e293b;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-header {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .notification-item {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 1200px) {
+            .hero-cards { grid-template-columns: repeat(4, 1fr); }
+            .four-columns { flex-wrap: wrap; }
+            .chat-list-panel, .chat-area-panel, .order-panel, .summary-panel { min-width: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="logo-area">
+        <div class="logo-icon">D</div>
+        <div class="logo-text">
+            <h1>DAKA Express</h1>
+            <p>Customer Service Center</p>
+        </div>
+    </div>
+    <div class="right-header">
+        <div class="notification-bell" id="notificationBell">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notifCount">0</span>
+        </div>
+        <div class="admin-profile" id="adminProfile">
+            <div class="admin-info">
+                <div class="admin-name" id="adminName">Admin CS</div>
+                <div class="admin-role">Customer Service</div>
+            </div>
+            <div class="admin-avatar" id="adminAvatar">A</div>
+        </div>
+        <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</div>
+
+<div class="notification-dropdown" id="notificationDropdown">
+    <div class="notification-header"><i class="fas fa-bell"></i> Notifikasi</div>
+    <div id="notificationList"></div>
+</div>
+
+<div class="main-container">
+    <div class="hero-section">
+        <div class="hero-cards">
+            <div class="hero-card">
+                <div class="hero-info"><h4>📦 Order Hari Ini</h4><div class="value" id="orderToday">0</div></div>
+                <div class="hero-icon"><i class="fas fa-box"></i></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-info"><h4>📅 Order Besok</h4><div class="value" id="orderTomorrow">0</div></div>
+                <div class="hero-icon"><i class="fas fa-calendar-day"></i></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-info"><h4>✅ Order Selesai</h4><div class="value" id="orderCompleted">0</div></div>
+                <div class="hero-icon"><i class="fas fa-check-circle"></i></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-info"><h4>❌ Order Cancel</h4><div class="value" id="orderCancel">0</div></div>
+                <div class="hero-icon"><i class="fas fa-ban"></i></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-info"><h4>💬 Total Customer Chat</h4><div class="value" id="totalCustomerChat">0</div></div>
+                <div class="hero-icon"><i class="fas fa-comments"></i></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-info"><h4>📝 Total Customer Order</h4><div class="value" id="totalCustomerOrder">0</div></div>
+                <div class="hero-icon"><i class="fas fa-shopping-cart"></i></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-info"><h4>⚡ Respon Rate</h4><div class="value" id="responseRate">100%</div></div>
+                <div class="hero-icon"><i class="fas fa-chart-line"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="four-columns">
+        <div class="chat-list-panel">
+            <div class="chat-list-header"><h3><i class="fas fa-comments"></i> Percakapan</h3></div>
+            <div class="chat-search"><input type="text" id="searchChat" placeholder="Cari customer..." onkeyup="filterChats()"></div>
+            <div class="chat-items" id="chatList"></div>
+        </div>
+
+        <div class="chat-area-panel" id="chatArea" style="display: none;">
+            <div class="chat-area-header">
+                <div class="chat-customer-info">
+                    <div class="chat-customer-avatar" id="chatCustomerAvatar">C</div>
+                    <div>
+                        <div class="chat-customer-name" id="chatCustomerName">Customer</div>
+                        <div class="chat-customer-status" id="chatCustomerStatus">● Online</div>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button onclick="refreshChat()" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+                    <button onclick="searchInChat()" title="Search"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div style="text-align:center; color:#94a3b8; padding:40px;">
+                    <i class="fas fa-comment-dots" style="font-size:48px; margin-bottom:16px; display:block;"></i>
+                    Pilih percakapan untuk memulai chat
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="file" id="fileInput" style="display:none" accept="image/*,video/*" onchange="sendMedia()">
+                <button class="file-attach" onclick="document.getElementById('fileInput').click()"><i class="fas fa-paperclip"></i></button>
+                <input type="text" id="messageInput" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <div id="noChatSelected" style="flex:1; display:flex; align-items:center; justify-content:center; background:white; border-radius:16px;">
+            <div style="text-align:center; color:#94a3b8;"><i class="fas fa-comments" style="font-size:48px; margin-bottom:16px; display:block;"></i><h3>Pilih percakapan</h3><p>Klik chat di sebelah kiri untuk memulai</p></div>
+        </div>
+
+        <div class="order-panel">
+            <div class="order-header">
+                <h3><i class="fas fa-clipboard-list"></i> Daftar Order</h3>
+                <div class="order-filter">
+                    <input type="date" id="filterDate" onchange="filterOrdersByDate()">
+                </div>
+            </div>
+            <div class="order-items" id="orderList"></div>
+        </div>
+
+        <div class="summary-panel">
+            <div class="summary-header"><h3><i class="fas fa-chart-pie"></i> Ringkasan Order</h3></div>
+            <div class="summary-content" id="summaryContent"></div>
+        </div>
+    </div>
+</div>
+
+<div id="scheduleModal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:20px;">Jadwalkan Order</h3>
+        <div style="margin-bottom:16px;"><label>Hari Pengiriman</label><select id="scheduleDay" style="width:100%; padding:10px; border-radius:8px; margin-top:8px;"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option></select></div>
+        <div style="margin-bottom:20px;"><label>Tanggal Pengiriman</label><input type="date" id="scheduleDate" style="width:100%; padding:10px; border-radius:8px; margin-top:8px;"></div>
+        <div style="display:flex; gap:12px;"><button class="btn-logout" style="background:#f59e0b;" onclick="confirmSchedule()">Jadwalkan</button><button class="btn-logout" onclick="closeModal('scheduleModal')">Batal</button></div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:3000/api';
+    const token = localStorage.getItem('admin_token');
+    const role = localStorage.getItem('admin_role');
+    const adminName = localStorage.getItem('admin_name');
+    
+    if (!token || (role !== 'admin_cs' && role !== 'super_admin')) {
+        window.location.href = 'login.html';
+    }
+    
+    document.getElementById('adminName').innerText = adminName || 'Admin CS';
+    document.getElementById('adminAvatar').innerText = (adminName || 'Admin CS').charAt(0);
+    
+    let currentCustomerId = null;
+    let allOrders = [];
+    let allChats = [];
+    let allCustomers = [];
+    let currentActionOrderId = null;
+    let autoReplySent = new Set();
+    
+    const AUTO_REPLY_MESSAGE = "🙏 Terima kasih telah menghubungi Daka Express! \n\n✅ Admin akan segera merespon pesan Anda.\n⏰ Jam operasional CS: Senin-Sabtu (08:00-20:00)\n📞 Atau hubungi call center: 0812-3456-7890\n\n*Mohon tunggu sebentar ya.*";
+    
+    function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    
+    document.getElementById('notificationBell').addEventListener('click', () => {
+        document.getElementById('notificationDropdown').classList.toggle('show');
+    });
+    
+    async function fetchAPI(endpoint, options = {}) {
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                ...options
+            });
+            return await response.json();
+        } catch(e) { console.error(e); return null; }
+    }
+    
+    async function loadAllData() {
+        try {
+            const ordersRes = await fetchAPI('/cs/orders');
+            if(ordersRes?.success) allOrders = ordersRes.orders || [];
+            
+            const usersRes = await fetchAPI('/admin/users');
+            if(usersRes?.success) {
+                allCustomers = usersRes.data.filter(u => u.role === 'customer');
+            }
+            
+            const chatsRes = await fetchAPI('/cs/chats');
+            if(chatsRes?.success) allChats = chatsRes.chats || [];
+            
+            updateHeroCards();
+            renderChatList();
+            renderOrderList();
+            renderOrderSummary();
+            updateNotifications();
+        } catch (error) {
+            console.error('Error loading data:', error);
+        }
+    }
+    
+    function updateHeroCards() {
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        
+        const orderToday = allOrders.filter(o => o.scheduleDate === today && o.status !== 'dibatalkan').length;
+        const orderTomorrow = allOrders.filter(o => o.scheduleDate === tomorrow && o.status !== 'dibatalkan').length;
+        const orderCompleted = allOrders.filter(o => o.status === 'selesai').length;
+        const orderCancel = allOrders.filter(o => o.status === 'dibatalkan').length;
+        const totalCustomerChat = [...new Set(allChats.map(c => c.customerId))].length;
+        const totalCustomerOrder = [...new Set(allOrders.map(o => o.customerId))].length;
+        
+        document.getElementById('orderToday').innerText = orderToday;
+        document.getElementById('orderTomorrow').innerText = orderTomorrow;
+        document.getElementById('orderCompleted').innerText = orderCompleted;
+        document.getElementById('orderCancel').innerText = orderCancel;
+        document.getElementById('totalCustomerChat').innerText = totalCustomerChat;
+        document.getElementById('totalCustomerOrder').innerText = totalCustomerOrder;
+    }
+    
+    function renderChatList() {
+        const customerIds = [...new Set(allChats.map(c => c.customerId))];
+        const container = document.getElementById('chatList');
+        if(customerIds.length === 0) {
+            container.innerHTML = '<div style="padding:20px; text-align:center;">Belum ada chat</div>';
+            return;
+        }
+        
+        container.innerHTML = customerIds.map(custId => {
+            const customer = allCustomers.find(c => c.id === custId);
+            const customerChats = allChats.filter(c => c.customerId === custId);
+            const lastChat = customerChats[customerChats.length - 1];
+            const unreadCount = customerChats.filter(c => !c.read && c.sender === 'customer').length;
+            return `
+                <div class="chat-item ${currentCustomerId === custId ? 'active' : ''}" onclick="loadCustomerChat(${custId})">
+                    <div class="chat-avatar">${customer?.name?.charAt(0) || 'C'}<div class="chat-online"></div></div>
+                    <div class="chat-info">
+                        <div class="chat-name">${customer?.name || 'Customer'}<span class="chat-time">${lastChat ? new Date(lastChat.timestamp).toLocaleTimeString() : '-'}</span></div>
+                        <div class="chat-lastmsg">${lastChat?.message?.substring(0, 40) || 'Tidak ada pesan'}</div>
+                    </div>
+                    ${unreadCount > 0 ? `<div class="unread-badge">${unreadCount}</div>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+    
+    async function loadCustomerChat(customerId) {
+        currentCustomerId = customerId;
+        const customer = allCustomers.find(c => c.id === customerId);
+        let customerChats = allChats.filter(c => c.customerId === customerId);
+        
+        if (!autoReplySent.has(customerId) && customerChats.length > 0) {
+            const lastChatFromCustomer = customerChats.filter(c => c.sender === 'customer').pop();
+            if (lastChatFromCustomer && !customerChats.some(c => c.sender === 'admin' && c.message === AUTO_REPLY_MESSAGE)) {
+                await fetchAPI('/cs/chat/send', { 
+                    method: 'POST', 
+                    body: JSON.stringify({ customerId, message: AUTO_REPLY_MESSAGE }) 
+                });
+                autoReplySent.add(customerId);
+                const newChatsRes = await fetchAPI('/cs/chats');
+                if(newChatsRes?.success) allChats = newChatsRes.chats;
+                customerChats = allChats.filter(c => c.customerId === customerId);
+            }
+        }
+        
+        for(const chat of customerChats) {
+            if(chat.sender === 'customer' && !chat.read) {
+                await fetchAPI('/cs/chat/mark-read', { method: 'POST', body: JSON.stringify({ chatId: chat.id }) });
+            }
+        }
+        
+        document.getElementById('chatArea').style.display = 'flex';
+        document.getElementById('noChatSelected').style.display = 'none';
+        document.getElementById('chatCustomerName').innerText = customer?.name || 'Customer';
+        document.getElementById('chatCustomerAvatar').innerText = (customer?.name?.charAt(0) || 'C');
+        
+        const messagesDiv = document.getElementById('chatMessages');
+        messagesDiv.innerHTML = customerChats.map(chat => `
+            <div class="message ${chat.sender === 'customer' ? 'customer' : 'admin'}">
+                <div class="message-bubble">
+                    <div class="message-text">${chat.message}</div>
+                    <div class="message-time">${new Date(chat.timestamp).toLocaleString()}</div>
+                </div>
+            </div>
+        `).join('');
+        
+        if (autoReplySent.has(customerId)) {
+            const autoReplyDiv = document.createElement('div');
+            autoReplyDiv.className = 'auto-reply';
+            autoReplyDiv.innerHTML = '<i class="fas fa-robot"></i> Pesan otomatis telah dikirim ke customer ini';
+            if (!messagesDiv.querySelector('.auto-reply')) {
+                messagesDiv.appendChild(autoReplyDiv);
+            }
+        }
+        
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        
+        const chatsRes = await fetchAPI('/cs/chats');
+        if(chatsRes?.success) allChats = chatsRes.chats;
+        renderChatList();
+        updateNotifications();
+    }
+    
+    async function sendMessage() {
+        const message = document.getElementById('messageInput').value.trim();
+        if(!message || !currentCustomerId) return;
+        await fetchAPI('/cs/chat/send', { method: 'POST', body: JSON.stringify({ customerId: currentCustomerId, message }) });
+        document.getElementById('messageInput').value = '';
+        
+        const chatsRes = await fetchAPI('/cs/chats');
+        if(chatsRes?.success) allChats = chatsRes.chats;
+        loadCustomerChat(currentCustomerId);
+        renderChatList();
+        updateNotifications();
+    }
+    
+    function sendMedia() {
+        const file = document.getElementById('fileInput').files[0];
+        if(!file || !currentCustomerId) return;
+        alert(`Media ${file.name} akan dikirim (fitur upload file memerlukan backend)`);
+        document.getElementById('fileInput').value = '';
+    }
+    
+    function filterChats() {
+        const search = document.getElementById('searchChat').value.toLowerCase();
+        const items = document.querySelectorAll('.chat-item');
+        items.forEach(item => {
+            const name = item.querySelector('.chat-name')?.innerText.toLowerCase() || '';
+            item.style.display = name.includes(search) ? 'flex' : 'none';
+        });
+    }
+    
+    function refreshChat() { if(currentCustomerId) loadCustomerChat(currentCustomerId); }
+    function searchInChat() { alert('Cari dalam chat (fitur tambahan)'); }
+    
+    function renderOrderList() {
+        const filterDate = document.getElementById('filterDate').value;
+        let filtered = allOrders.filter(o => o.status !== 'dibatalkan');
+        if(filterDate) filtered = filtered.filter(o => o.scheduleDate === filterDate);
+        
+        const filteredWithIndex = filtered
+            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+            .map((order, idx) => ({ ...order, queueNumber: idx + 1 }));
+        
+        const container = document.getElementById('orderList');
+        if(filteredWithIndex.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:40px;">Tidak ada order</div>';
+            return;
+        }
+        
+        container.innerHTML = filteredWithIndex.map(order => `
+            <div class="order-card">
+                <div class="order-resi">#${order.queueNumber} - 📦 ${order.noResi}</div>
+                <div class="order-customer">${order.pengirim} → ${order.penerima}</div>
+                <div class="order-customer">📅 ${order.scheduleDate || 'Belum dijadwalkan'}</div>
+                <span class="order-status status-${order.status}">${getStatusText(order.status)}</span>
+                <div class="order-actions">
+                    <div class="dropdown">
+                        <button class="dropdown-btn"><i class="fas fa-chevron-down"></i> Aksi</button>
+                        <div class="dropdown-content">
+                            ${order.status === 'diterima' ? `<a onclick="openScheduleModal(${order.id})">📅 Jadwalkan</a>` : ''}
+                            ${order.status === 'dijadwalkan' ? `<a onclick="openRescheduleModal(${order.id})">🔄 Jadwal Ulang</a>` : ''}
+                            ${order.status === 'proses_delivery' ? `<a onclick="openCompleteModal(${order.id})">✅ Selesaikan Order</a>` : ''}
+                            ${(order.status === 'diterima' || order.status === 'dijadwalkan') ? `<a onclick="openCancelModal(${order.id})">❌ Cancel Order</a>` : ''}
+                            <a onclick="viewOrderDetail(${order.id})">👁️ Detail</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function renderOrderSummary() {
+        const statusCount = {
+            diterima: allOrders.filter(o => o.status === 'diterima').length,
+            dijadwalkan: allOrders.filter(o => o.status === 'dijadwalkan').length,
+            proses_pickup: allOrders.filter(o => o.status === 'proses_pickup').length,
+            proses_delivery: allOrders.filter(o => o.status === 'proses_delivery').length,
+            selesai: allOrders.filter(o => o.status === 'selesai').length,
+            dibatalkan: allOrders.filter(o => o.status === 'dibatalkan').length
+        };
+        
+        document.getElementById('summaryContent').innerHTML = `
+            <div class="summary-item"><span class="label">📦 Diterima</span><span class="value">${statusCount.diterima}</span></div>
+            <div class="summary-item"><span class="label">📅 Dijadwalkan</span><span class="value">${statusCount.dijadwalkan}</span></div>
+            <div class="summary-item"><span class="label">🚚 Proses</span><span class="value">${statusCount.proses_pickup}</span></div>
+            <div class="summary-item"><span class="label">🚛 Sedang Diantar</span><span class="value">${statusCount.proses_delivery}</span></div>
+            <div class="summary-item"><span class="label">✅ Selesai</span><span class="value">${statusCount.selesai}</span></div>
+            <div class="summary-item"><span class="label">❌ Dibatalkan</span><span class="value">${statusCount.dibatalkan}</span></div>
+        `;
+    }
+    
+    function updateNotifications() {
+        const unreadCount = allChats.filter(c => !c.read && c.sender === 'customer').length;
+        document.getElementById('notifCount').innerText = unreadCount;
+        
+        const uniqueUnreadCustomers = [...new Set(allChats.filter(c => !c.read && c.sender === 'customer').map(c => c.customerId))];
+        const notificationList = document.getElementById('notificationList');
+        if(uniqueUnreadCustomers.length === 0) {
+            notificationList.innerHTML = '<div class="notification-item">Tidak ada notifikasi baru</div>';
+        } else {
+            notificationList.innerHTML = uniqueUnreadCustomers.map(custId => {
+                const customer = allCustomers.find(c => c.id === custId);
+                return `<div class="notification-item" onclick="loadCustomerChat(${custId}); document.getElementById('notificationDropdown').classList.remove('show');">💬 Pesan baru dari ${customer?.name || 'Customer'}</div>`;
+            }).join('');
+        }
+    }
+    
+    function getStatusText(status) {
+        const map = { 
+            'diterima': 'Diterima', 
+            'dijadwalkan': 'Dijadwalkan', 
+            'proses_pickup': 'Proses', 
+            'proses_delivery': 'Sedang Diantar', 
+            'selesai': 'Selesai', 
+            'dibatalkan': 'Dibatalkan' 
+        };
+        return map[status] || status;
+    }
+    
+    function filterOrdersByDate() { renderOrderList(); }
+    
+    function openScheduleModal(orderId) {
+        currentActionOrderId = orderId;
+        document.getElementById('scheduleDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('scheduleModal').style.display = 'flex';
+    }
+    
+    async function confirmSchedule() {
+        const scheduleDay = document.getElementById('scheduleDay').value;
+        const scheduleDate = document.getElementById('scheduleDate').value;
+        if(!scheduleDate) { alert('Pilih tanggal!'); return; }
+        const res = await fetchAPI(`/cs/orders/${currentActionOrderId}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status: 'dijadwalkan', scheduleDate, scheduleDay })
+        });
+        if(res?.success) { alert('Order dijadwalkan!'); closeModal('scheduleModal'); loadAllData(); }
+        else alert('Gagal: ' + (res?.message || 'Unknown error'));
+    }
+    
+    function openRescheduleModal(orderId) { alert('Fitur jadwal ulang'); }
+    
+    function openCompleteModal(orderId) {
+        if(confirm('⚠️ PERINGATAN: Ini adalah mode DARURAT!\n\nYakin order ini sudah selesai dan diterima oleh penerima?\n\n(Admin CS dapat menyelesaikan order secara manual jika terjadi masalah dengan kurir di lapangan)')) {
+            completeOrder(orderId);
+        }
+    }
+    
+    async function completeOrder(orderId) {
+        const res = await fetchAPI(`/cs/orders/${orderId}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status: 'selesai' })
+        });
+        if(res?.success) { 
+            alert('✅ Order berhasil diselesaikan oleh Admin CS (Mode Darurat)!'); 
+            loadAllData(); 
+        } else {
+            alert('Gagal: ' + (res?.message || 'Unknown error'));
+        }
+    }
+    
+    function openCancelModal(orderId) { 
+        if(confirm('Yakin ingin membatalkan order ini?')) { 
+            cancelOrder(orderId);
+        } 
+    }
+    
+    async function cancelOrder(orderId) {
+        const res = await fetchAPI(`/cs/orders/${orderId}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status: 'dibatalkan', cancelReason: 'Dibatalkan oleh CS' })
+        });
+        if(res?.success) { 
+            alert('Order dibatalkan'); 
+            loadAllData(); 
+        } else {
+            alert('Gagal membatalkan order');
+        }
+    }
+    
+    function viewOrderDetail(orderId) { 
+        const order = allOrders.find(o => o.id === orderId);
+        if(order) {
+            alert(`📦 DETAIL ORDER\nNo Resi: ${order.noResi}\nPengirim: ${order.pengirim}\nPenerima: ${order.penerima}\nStatus: ${getStatusText(order.status)}\nTanggal Order: ${order.tglOrder}\nJadwal: ${order.scheduleDate || '-'}`);
+        } else {
+            alert('Detail order: ' + orderId);
+        }
+    }
+    
+    setInterval(loadAllData, 30000);
+    loadAllData();
+</script>
+</body>
+</html>

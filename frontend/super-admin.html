@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - Daka Express</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Modern Reset & UX Improvements */
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { display: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -ms-overflow-style: none; scrollbar-width: none; }
+        
+        :root {
+            --primary-blue: #1a2b4c;
+            --primary-blue-hover: #111c33;
+            --accent-orange: #f97316;
+            --accent-orange-hover: #ea580c;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --primary-blue: #0f172a;
+            --bg-light: #020617;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-light); 
+            color: var(--text-main);
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: var(--primary-blue);
+            color: white;
+            padding: 32px 24px;
+            z-index: 100;
+            overflow-y: auto;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+        }
+        .sidebar h2 {
+            color: var(--accent-orange);
+            margin-bottom: 40px;
+            font-size: 1.75rem;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+        .sidebar h2 span { color: white; font-weight: 400; }
+        .sidebar .menu-section { margin-bottom: 32px; }
+        .sidebar .menu-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            letter-spacing: 1.5px;
+        }
+        .sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .sidebar nav a i { font-size: 1.1rem; width: 24px; text-align: center; }
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-orange);
+        }
+        .sidebar nav a.active { border-left: 4px solid var(--accent-orange); }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 32px 40px;
+            max-width: 1600px;
+        }
+
+        .header {
+            background: var(--card-bg);
+            padding: 20px 32px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+        .header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+        .user-greeting { font-size: 0.95rem; font-weight: 500; }
+        
+        .btn-primary, .btn-secondary, .btn-logout, .dark-toggle {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-primary { background: var(--accent-orange); color: white; }
+        .btn-primary:hover { background: var(--accent-orange-hover); }
+        .btn-secondary { background: var(--border-color); color: var(--text-main); }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-logout { background: #fee2e2; color: #dc2626; }
+        .btn-logout:hover { background: #fecaca; }
+        .dark-toggle { background: var(--border-color); color: var(--text-main); padding: 10px; border-radius: 50%; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .stat-card h4 {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .stat-card .value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .stat-card small { display: block; margin-top: 8px; color: var(--text-muted); font-size: 0.8rem; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+        .card h3 {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .filter-bar {
+            display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;
+            background: var(--bg-light); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);
+        }
+        .filter-bar input {
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-family: inherit;
+        }
+
+        .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--bg-light); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: var(--bg-light); }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .menu-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .menu-card:hover {
+            border-color: var(--accent-orange);
+            box-shadow: var(--shadow-md);
+        }
+        .menu-card .icon-wrapper {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--accent-orange);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+        }
+        .menu-card .text-wrapper h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+        .menu-card .text-wrapper p { font-size: 0.85rem; color: var(--text-muted); }
+
+        .chart-container { max-width: 100%; height: 350px; margin-top: 24px; }
+        .loading { text-align: center; padding: 60px; color: var(--text-muted); font-size: 1.2rem; }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 240px; }
+            .main-content { margin-left: 240px; padding: 24px; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); transition: 0.3s; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>DAKA<br><span>Express</span></h2>
+        
+        <div class="menu-section">
+            <div class="menu-section-title">Main Menu</div>
+            <nav id="nav-main">
+                <a class="active" onclick="showDashboard(this)"><i class="fas fa-home"></i> Dashboard</a>
+                <a onclick="showDailyReport(this)"><i class="fas fa-chart-line"></i> Laporan Harian</a>
+                <a onclick="showAccounting(this)"><i class="fas fa-book"></i> Accounting</a>
+                <a onclick="showAllMenus(this)"><i class="fas fa-th-large"></i> Semua Menu</a>
+            </nav>
+        </div>
+
+        <div class="menu-section">
+            <div class="menu-section-title">Manajemen</div>
+            <nav>
+                <a onclick="window.location.href='adm-hr.html'"><i class="fas fa-user-tie"></i> HR & Karyawan</a>
+                <a onclick="window.location.href='adm-cs.html'"><i class="fas fa-headset"></i> Admin CS</a>
+                <a onclick="window.location.href='adm-kurir.html'"><i class="fas fa-motorcycle"></i> Admin Kurir</a>
+                <a onclick="window.location.href='adm-keuangan.html'"><i class="fas fa-coins"></i> Admin Keuangan</a>
+                <a onclick="window.location.href='adm-membership.html'"><i class="fas fa-crown"></i> Admin Membership</a>
+                <a onclick="window.location.href='adm-partners.html'"><i class="fas fa-handshake"></i> Admin Partners</a>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1 id="pageTitle">Dashboard Super Admin</h1>
+            <div class="header-actions">
+                <span class="user-greeting">👋 Halo, <strong id="adminName"></strong></span>
+                <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        
+        <div id="dashboardContent">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        
+        const token = localStorage.getItem('admin_token');
+        const role = localStorage.getItem('admin_role');
+        const adminName = localStorage.getItem('admin_name');
+        
+        if (!token || role !== 'super_admin') {
+            // Uncomment di production
+            // window.location.href = 'login.html'; 
+        }
+        
+        document.getElementById('adminName').innerText = adminName || 'Super Admin';
+        
+        // ========== FUNGSI API UNTUK AMBIL DATA USER ==========
+        async function fetchAPI(endpoint, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            };
+            const response = await fetch(`${API_BASE}${endpoint}`, { ...defaultOptions, ...options });
+            return await response.json();
+        }
+        
+        // Data user dari API
+        let usersFromAPI = [];
+        
+        async function loadUsersFromAPI() {
+            try {
+                const response = await fetchAPI('/admin/users');
+                if (response.success) {
+                    usersFromAPI = response.data;
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error('Error loading users:', error);
+                return false;
+            }
+        }
+        
+        async function deleteUserAPI(userId) {
+            if (!confirm('Yakin ingin menghapus user ini?')) return false;
+            try {
+                const response = await fetchAPI(`/admin/users/${userId}`, { method: 'DELETE' });
+                if (response.success) {
+                    alert('User berhasil dihapus!');
+                    return true;
+                } else {
+                    alert('Gagal menghapus user: ' + response.message);
+                    return false;
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+                return false;
+            }
+        }
+        
+        let chartRevenue = null;
+        let chartOrders = null;
+        
+        // Data dummy untuk demo
+        let dailyData = JSON.parse(localStorage.getItem('super_admin_daily') || '[]');
+        if (dailyData.length === 0) {
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                dailyData.push({
+                    tanggal: dateStr,
+                    paket: Math.floor(Math.random() * 50) + 10,
+                    omset: Math.floor(Math.random() * 5000000) + 1000000,
+                    pengeluaran: Math.floor(Math.random() * 2000000) + 500000,
+                    hutang: Math.floor(Math.random() * 3000000),
+                    piutang: Math.floor(Math.random() * 4000000)
+                });
+            }
+            localStorage.setItem('super_admin_daily', JSON.stringify(dailyData));
+        }
+        
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+        
+        function toggleDarkMode() { 
+            document.body.classList.toggle('dark-mode');
+            const icon = document.querySelector('.dark-toggle i');
+            if(document.body.classList.contains('dark-mode')){
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+        
+        function setActiveNav(element) {
+            if(!element) return;
+            document.querySelectorAll('#nav-main a').forEach(a => a.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Komponen Quick Menu Card (Re-usable)
+        const generateMenuCard = (icon, title, desc, action) => `
+            <div class="menu-card" onclick="${action}">
+                <div class="icon-wrapper"><i class="fas ${icon}"></i></div>
+                <div class="text-wrapper">
+                    <h4>${title}</h4>
+                    <p>${desc}</p>
+                </div>
+            </div>
+        `;
+
+        async function showDashboard(elem) {
+            if(elem) setActiveNav(elem);
+            
+            // Load data user dari API
+            await loadUsersFromAPI();
+            
+            // Hitung statistik dari data user API
+            const totalAdmin = usersFromAPI.filter(u => u.role !== 'customer').length;
+            const totalKurir = usersFromAPI.filter(u => u.role === 'kurir' || u.role === 'admin_kurir').length;
+            const totalCustomer = usersFromAPI.filter(u => u.role === 'customer').length;
+            const aktifUsers = usersFromAPI.filter(u => u.status === 'active').length;
+            
+            document.getElementById('pageTitle').innerText = 'Overview Sistem';
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="card">
+                    <h3><i class="fas fa-chart-line" style="color:var(--accent-orange)"></i> Performa Bisnis 30 Hari</h3>
+                    <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-box" style="color:var(--primary-blue)"></i> Volume Pengiriman 30 Hari</h3>
+                    <div class="chart-container"><canvas id="ordersChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-users" style="color:var(--accent-orange)"></i> Data User (dari Database)</h3>
+                    <div class="table-wrapper">
+                        <table style="width:100%">
+                            <thead>
+                                <tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                                ${usersFromAPI.map(user => `
+                                    <tr>
+                                        <td>${user.name}</td>
+                                        <td>${user.email}</td>
+                                        <td>${user.role}</td>
+                                        <td>${user.status === 'active' ? '✅ Aktif' : '❌ Nonaktif'}</td>
+                                        <td><button class="btn-secondary" onclick="deleteUserAPI(${user.id})" style="background:#ef4444; color:white; padding:6px 12px;">Hapus</button></td>
+                                    </tr>
+                                `).join('')}
+                                ${usersFromAPI.length === 0 ? '<tr><td colspan="5" style="text-align:center;">Belum ada user</td></tr>' : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-bolt" style="color:#eab308"></i> Akses Cepat</h3>
+                    <div class="menu-grid" id="quickMenu"></div>
+                </div>
+            `;
+            
+            // Hitung total
+            const totalPaket = dailyData.reduce((sum, d) => sum + d.paket, 0);
+            const totalOmset = dailyData.reduce((sum, d) => sum + d.omset, 0);
+            const totalPengeluaran = dailyData.reduce((sum, d) => sum + d.pengeluaran, 0);
+            const totalHutang = dailyData.reduce((sum, d) => sum + d.hutang, 0);
+            const totalPiutang = dailyData.reduce((sum, d) => sum + d.piutang, 0);
+            const labaBersih = totalOmset - totalPengeluaran;
+            
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><h4>📦 Total Paket</h4><div class="value">${totalPaket.toLocaleString()}</div></div>
+                <div class="stat-card"><h4>💰 Total Omset</h4><div class="value">Rp ${totalOmset.toLocaleString()}</div></div>
+                <div class="stat-card"><h4>📤 Pengeluaran</h4><div class="value">Rp ${totalPengeluaran.toLocaleString()}</div></div>
+                <div class="stat-card"><h4>💵 Laba Bersih</h4><div class="value" style="color: #10b981;">Rp ${labaBersih.toLocaleString()}</div></div>
+                <div class="stat-card"><h4>👥 Total User</h4><div class="value">${usersFromAPI.length}</div></div>
+                <div class="stat-card"><h4>👔 Admin & Staff</h4><div class="value">${totalAdmin}</div></div>
+            `;
+            
+            // Quick Menu
+            document.getElementById('quickMenu').innerHTML = `
+                ${generateMenuCard('fa-chart-pie', 'Laporan Harian', 'Statistik omset & paket per hari', 'showDailyReport()')}
+                ${generateMenuCard('fa-balance-scale', 'Accounting', 'Lihat neraca & laporan keuangan', 'showAccounting()')}
+                ${generateMenuCard('fa-users', 'Manajemen HR', 'Kelola basis data karyawan', "window.location.href='adm-hr.html'")}
+                ${generateMenuCard('fa-wallet', 'Kas Keuangan', 'Cek mutasi & invoice', "window.location.href='adm-keuangan.html'")}
+            `;
+            
+            // Konfigurasi Tema Chart
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#f8fafc' : '#334155';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+            Chart.defaults.color = textColor;
+            Chart.defaults.scale.grid.color = gridColor;
+
+            const labels = dailyData.slice(-30).map(d => d.tanggal.slice(5));
+            const revenueData = dailyData.slice(-30).map(d => d.omset);
+            const ordersData = dailyData.slice(-30).map(d => d.paket);
+            
+            if (chartRevenue) chartRevenue.destroy();
+            if (chartOrders) chartOrders.destroy();
+            
+            const ctx1 = document.getElementById('revenueChart').getContext('2d');
+            chartRevenue = new Chart(ctx1, {
+                type: 'line',
+                data: { labels, datasets: [{ label: 'Omset (Rp)', data: revenueData, borderColor: '#f97316', backgroundColor: 'rgba(249, 115, 22, 0.1)', fill: true, tension: 0.4, borderWidth: 3, pointRadius: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+            
+            const ctx2 = document.getElementById('ordersChart').getContext('2d');
+            chartOrders = new Chart(ctx2, {
+                type: 'bar',
+                data: { labels, datasets: [{ label: 'Jumlah Paket', data: ordersData, backgroundColor: '#1a2b4c', borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+        
+        function showDailyReport(elem) {
+            if(elem) setActiveNav(elem);
+            document.getElementById('pageTitle').innerText = 'Laporan Operasional Harian';
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="card">
+                    <h3><i class="fas fa-filter" style="color:var(--text-muted)"></i> Filter Data</h3>
+                    <div class="filter-bar">
+                        <input type="date" id="startDate">
+                        <span style="color:var(--text-muted); font-weight:500;">hingga</span>
+                        <input type="date" id="endDate">
+                        <button class="btn-primary" onclick="filterReport()"><i class="fas fa-search"></i> Analisis</button>
+                        <button class="btn-secondary" onclick="resetFilter()"><i class="fas fa-undo"></i> Reset</button>
+                    </div>
+                </div>
+                <div class="stats-grid" id="reportStats"></div>
+                <div class="card">
+                    <h3><i class="fas fa-table" style="color:var(--primary-blue)"></i> Rincian Jurnal Harian</h3>
+                    <div class="table-wrapper">
+                        <table id="reportTable">
+                            <thead><tr><th>Tanggal</th><th>Volume Paket</th><th>Omset Masuk</th><th>Beban Keluar</th><th>Hutang</th><th>Piutang</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            const end = new Date();
+            const start = new Date();
+            start.setDate(start.getDate() - 29);
+            document.getElementById('startDate').value = start.toISOString().split('T')[0];
+            document.getElementById('endDate').value = end.toISOString().split('T')[0];
+            
+            filterReport();
+        }
+        
+        function filterReport() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            
+            let filtered = dailyData;
+            if (start) filtered = filtered.filter(d => d.tanggal >= start);
+            if (end) filtered = filtered.filter(d => d.tanggal <= end);
+            
+            const totalPaket = filtered.reduce((sum, d) => sum + d.paket, 0);
+            const totalOmset = filtered.reduce((sum, d) => sum + d.omset, 0);
+            const totalPengeluaran = filtered.reduce((sum, d) => sum + d.pengeluaran, 0);
+            const totalHutang = filtered.reduce((sum, d) => sum + d.hutang, 0);
+            const totalPiutang = filtered.reduce((sum, d) => sum + d.piutang, 0);
+            const rataPaket = filtered.length ? Math.round(totalPaket / filtered.length) : 0;
+            const rataOmset = filtered.length ? Math.round(totalOmset / filtered.length) : 0;
+            
+            document.getElementById('reportStats').innerHTML = `
+                <div class="stat-card"><h4>📦 Akumulasi Paket</h4><div class="value">${totalPaket.toLocaleString()}</div><small>Rata-rata: ${rataPaket} / hari</small></div>
+                <div class="stat-card"><h4>💰 Total Pendapatan</h4><div class="value">Rp ${totalOmset.toLocaleString()}</div><small>Rata-rata: Rp ${rataOmset.toLocaleString()} / hari</small></div>
+                <div class="stat-card"><h4>📉 Total Hutang</h4><div class="value" style="color:#ef4444">Rp ${totalHutang.toLocaleString()}</div></div>
+                <div class="stat-card"><h4>📈 Total Piutang</h4><div class="value" style="color:#10b981">Rp ${totalPiutang.toLocaleString()}</div></div>
+            `;
+            
+            const tbody = document.querySelector('#reportTable tbody');
+            if (tbody) {
+                tbody.innerHTML = filtered.map(d => `
+                    <tr>
+                        <td style="font-weight:600;">${d.tanggal}</td>
+                        <td>${d.paket} Unit</td>
+                        <td style="color:#10b981; font-weight:500;">Rp ${d.omset.toLocaleString()}</td>
+                        <td style="color:#ef4444; font-weight:500;">Rp ${d.pengeluaran.toLocaleString()}</td>
+                        <td>Rp ${d.hutang.toLocaleString()}</td>
+                        <td>Rp ${d.piutang.toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        function resetFilter() {
+            const end = new Date();
+            const start = new Date();
+            start.setDate(start.getDate() - 29);
+            document.getElementById('startDate').value = start.toISOString().split('T')[0];
+            document.getElementById('endDate').value = end.toISOString().split('T')[0];
+            filterReport();
+        }
+        
+        function showAccounting(elem) {
+            if(elem) setActiveNav(elem);
+            document.getElementById('pageTitle').innerText = 'Laporan Keuangan & Neraca';
+            const totalOmset = dailyData.reduce((sum, d) => sum + d.omset, 0);
+            const totalPengeluaran = dailyData.reduce((sum, d) => sum + d.pengeluaran, 0);
+            const totalHutang = dailyData.reduce((sum, d) => sum + d.hutang, 0);
+            const totalPiutang = dailyData.reduce((sum, d) => sum + d.piutang, 0);
+            const laba = totalOmset - totalPengeluaran;
+            
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><h4>💰 Total Pendapatan</h4><div class="value">Rp ${totalOmset.toLocaleString()}</div></div>
+                    <div class="stat-card"><h4>📤 Total Beban Operasional</h4><div class="value">Rp ${totalPengeluaran.toLocaleString()}</div></div>
+                    <div class="stat-card"><h4>💵 Net Profit (Laba/Rugi)</h4><div class="value" style="color:${laba >= 0 ? '#10b981' : '#ef4444'}">Rp ${laba.toLocaleString()}</div></div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 32px;">
+                    <div class="card" style="margin-bottom:0;">
+                        <h3><i class="fas fa-balance-scale" style="color:var(--primary-blue)"></i> Neraca Keuangan Aktual</h3>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>Aset</th><th>Nominal</th><th>Liabilitas & Ekuitas</th><th>Nominal</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Kas & Bank</td><td style="font-weight:600;">Rp ${(totalOmset - totalPengeluaran).toLocaleString()}</td><td>Hutang Usaha</td><td style="font-weight:600; color:#ef4444;">Rp ${totalHutang.toLocaleString()}</td></tr>
+                                    <tr><td>Piutang Dagang</td><td style="font-weight:600;">Rp ${totalPiutang.toLocaleString()}</td><td>Modal Bersih</td><td style="font-weight:600;">Rp ${(totalOmset - totalPengeluaran - totalHutang + totalPiutang).toLocaleString()}</td></tr>
+                                    <tr style="background:var(--bg-light); border-top: 2px solid var(--border-color);">
+                                        <td style="font-weight:700;">Total Aset</td>
+                                        <td style="font-weight:700; color:var(--primary-blue);">Rp ${(totalOmset - totalPengeluaran + totalPiutang).toLocaleString()}</td>
+                                        <td style="font-weight:700;">Total Liabilitas & Ekuitas</td>
+                                        <td style="font-weight:700; color:var(--primary-blue);">Rp ${(totalHutang + totalOmset - totalPengeluaran - totalHutang + totalPiutang).toLocaleString()}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-bottom:0;">
+                        <h3><i class="fas fa-file-invoice-dollar" style="color:#10b981"></i> Laba / Rugi Komprehensif</h3>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>Komponen Catatan</th><th style="text-align:right;">Nominal (IDR)</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Pendapatan Usaha Bruto</td><td style="text-align:right; font-weight:600;">Rp ${totalOmset.toLocaleString()}</td></tr>
+                                    <tr><td>Beban Operasional & Gaji</td><td style="text-align:right; font-weight:600; color:#ef4444;">( Rp ${totalPengeluaran.toLocaleString()} )</td></tr>
+                                    <tr style="background:var(--bg-light); border-top: 2px solid var(--border-color);">
+                                        <td style="font-weight:700;">Laba Bersih Tahun Berjalan</td>
+                                        <td style="text-align:right; font-weight:800; font-size:1.1rem; color:${laba >= 0 ? '#10b981' : '#ef4444'}">Rp ${laba.toLocaleString()}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showAllMenus(elem) {
+            if(elem) setActiveNav(elem);
+            document.getElementById('pageTitle').innerText = 'Direktori Modul Aplikasi';
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="card">
+                    <h3><i class="fas fa-layer-group" style="color:var(--accent-orange)"></i> Central Hub Daka Express</h3>
+                    <div class="menu-grid">
+                        ${generateMenuCard('fa-user-tie', 'Direktori HR', 'Rekrutmen, absensi, & data karyawan', "window.location.href='adm-hr.html'")}
+                        ${generateMenuCard('fa-headset', 'Customer Service', 'Tiket bantuan & interaksi klien', "window.location.href='adm-cs.html'")}
+                        ${generateMenuCard('fa-motorcycle', 'Operasional Kurir', 'Penugasan rute & lacak armada', "window.location.href='adm-kurir.html'")}
+                        ${generateMenuCard('fa-coins', 'Keuangan & Kas', 'Mutasi bank, kas kecil & perpajakan', "window.location.href='adm-keuangan.html'")}
+                        ${generateMenuCard('fa-crown', 'Daka Membership', 'Pengelolaan diskon & level loyalitas', "window.location.href='adm-membership.html'")}
+                        ${generateMenuCard('fa-handshake', 'Mitra & Vendor', 'Kontrak B2B & integrasi e-commerce', "window.location.href='adm-partners.html'")}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Inisialisasi halaman pertama kali
+        setTimeout(() => {
+            showDashboard(document.querySelector('#nav-main a.active'));
+        }, 300);
+    </script>
+</body>
+</html>

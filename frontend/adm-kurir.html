@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Admin Kurir - Daka Express | Dispatch Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        /* ==================== GAYA UMUM (TIDAK BERUBAH) ==================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: #F5F7FA; 
+            color: #1e293b;
+            overflow: hidden;
+            height: 100vh;
+        }
+        body.dark-mode { background: #0f172a; color: #f1f5f9; }
+        
+        /* ==================== TOP BAR (TIDAK BERUBAH) ==================== */
+        .top-bar {
+            background: white;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        body.dark-mode .top-bar { background: #1e293b; border-bottom-color: #334155; }
+        
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+        }
+        .logo-text h1 { font-size: 1.2rem; font-weight: 700; background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo-text p { font-size: 0.65rem; color: #64748b; }
+        
+        .right-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #64748b;
+            padding: 8px;
+            border-radius: 50%;
+        }
+        .notification-bell:hover { background: #f1f5f9; color: #f59e0b; }
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #ef4444;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 30px;
+        }
+        .admin-profile:hover { background: #f1f5f9; }
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+        .admin-info { text-align: right; }
+        .admin-name { font-weight: 600; font-size: 0.85rem; }
+        .admin-role { font-size: 0.65rem; color: #64748b; }
+        .btn-logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.75rem; }
+        .dark-toggle { background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 8px; border-radius: 50%; color: #64748b; }
+        
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 70px);
+            padding: 16px;
+            gap: 16px;
+            overflow: hidden;
+        }
+        
+        .hero-section { flex-shrink: 0; }
+        .hero-cards {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+        .hero-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        body.dark-mode .hero-card { background: #1e293b; }
+        .hero-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .hero-info h4 { font-size: 0.65rem; color: #64748b; margin-bottom: 6px; }
+        .hero-info .value { font-size: 1.5rem; font-weight: 800; color: #f59e0b; }
+        .hero-icon { font-size: 2rem; color: #f59e0b20; }
+        
+        .four-columns {
+            display: flex;
+            gap: 16px;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* PANEL PICKUP KURIR & DELIVERY KURIR (TIDAK BERUBAH) */
+        .pickup-list-panel, .delivery-list-panel, .order-panel {
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        body.dark-mode .pickup-list-panel, body.dark-mode .delivery-list-panel, body.dark-mode .order-panel { background: #1e293b; }
+        
+        .pickup-list-panel, .delivery-list-panel { width: 280px; flex-shrink: 0; }
+        .order-panel { width: 380px; flex-shrink: 0; }
+        
+        .panel-header {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        body.dark-mode .panel-header { background: #334155; }
+        .panel-header h3 { font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+        .panel-search { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        .panel-search input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            background: #f8fafc;
+        }
+        body.dark-mode .panel-search input { background: #334155; border-color: #475569; color: white; }
+        .panel-items { flex: 1; overflow-y: auto; }
+        
+        .kurir-item-parent { border-bottom: 1px solid #e2e8f0; }
+        .kurir-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .kurir-item:hover { background: #f8fafc; }
+        body.dark-mode .kurir-item:hover { background: #334155; }
+        .kurir-item.active { background: #fef3c7; border-left: 3px solid #f59e0b; }
+        .kurir-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .kurir-info { flex: 1; }
+        .kurir-name { font-weight: 600; font-size: 0.8rem; display: flex; justify-content: space-between; }
+        .kurir-badge {
+            background: #f59e0b;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 0.55rem;
+            font-weight: 600;
+        }
+        .kurir-status { font-size: 0.6rem; color: #64748b; margin-top: 3px; }
+        .status-online { color: #10b981; }
+        .toggle-icon { color: #94a3b8; font-size: 0.7rem; cursor: pointer; }
+        
+        .kurir-orders-list {
+            background: #f8fafc;
+            padding: 8px;
+            border-top: 1px solid #e2e8f0;
+        }
+        body.dark-mode .kurir-orders-list { background: #334155; }
+        .kurir-order-item {
+            background: white;
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 6px;
+            border-left: 2px solid #f59e0b;
+            font-size: 0.7rem;
+        }
+        body.dark-mode .kurir-order-item { background: #1e293b; }
+        .order-noresi { font-weight: 700; color: #f59e0b; }
+        
+        /* PANEL DAFTAR ORDER */
+        .order-header {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .order-header h3 { font-size: 0.85rem; }
+        .order-filter {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .order-filter input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            background: #f8fafc;
+        }
+        .order-filter input:focus { outline: none; border-color: #f59e0b; }
+        .order-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .order-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid #f59e0b;
+        }
+        body.dark-mode .order-card { background: #334155; }
+        .order-number {
+            font-weight: 700;
+            font-size: 0.7rem;
+            background: #f59e0b;
+            color: white;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+        .order-resi { font-weight: 700; font-size: 0.75rem; color: #f59e0b; }
+        .order-customer { font-size: 0.7rem; color: #64748b; margin: 4px 0; }
+        .order-address { font-size: 0.65rem; color: #64748b; margin: 4px 0; }
+        
+        .assign-section {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 10px;
+        }
+        .assign-section.pickup { background: #FFF3E0; }
+        .assign-section.delivery { background: #E3F2FD; }
+        .assign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-assigned { color: #10b981; }
+        .status-pending { color: #f59e0b; }
+        .assign-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .assign-select {
+            flex: 1;
+            padding: 5px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            background: white;
+            min-width: 120px;
+        }
+        .assign-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.6rem;
+            cursor: pointer;
+        }
+        .assign-btn.delivery { background: #065493; }
+        
+        /* PANEL MAP & TRACKING */
+        .map-panel {
+            flex: 1;
+            min-width: 280px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .map-header {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .map-header h3 { font-size: 0.8rem; }
+        .tracking-toggle {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            border-radius: 30px;
+            padding: 4px;
+        }
+        .tracking-toggle button {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .tracking-toggle .toggle-maps.active, .tracking-toggle .toggle-otomatis.active { background: #f59e0b; color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .tracking-toggle .toggle-maps:not(.active), .tracking-toggle .toggle-otomatis:not(.active) { background: #e2e8f0; color: #64748b; }
+        
+        .tracking-content { flex: 1; overflow: hidden; position: relative; }
+        #map { width: 100%; height: 100%; }
+        
+        /* GAYA KHUSUS MODE OTOMATIS - PER CARD */
+        .otomatis-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 12px;
+            background: #f8fafc;
+        }
+        body.dark-mode .otomatis-container { background: #0f172a; }
+        
+        /* CARD UTAMA KURIR */
+        .kurir-tracking-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        body.dark-mode .kurir-tracking-card { background: #1e293b; }
+        
+        /* ========== HEADER PICKUP - HIJAU ========== */
+        .pickup-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        /* ========== HEADER DELIVERY - MERAH ========== */
+        .delivery-header {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .kurir-tracking-header .kurir-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        .kurir-tracking-body { padding: 16px; }
+        
+        /* SECTION PICKUP - WARNA ORANYE */
+        .progress-section.pickup-section {
+            background: #FFF7ED; /* Oranye muda */
+            border-left: 4px solid #f59e0b; /* Border kiri oranye */
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        body.dark-mode .progress-section.pickup-section { background: #2d1f12; border-left-color: #f59e0b; }
+        
+        /* SECTION DELIVERY - WARNA BIRU */
+        .progress-section.delivery-section {
+            background: #F0F9FF; /* Biru muda */
+            border-left: 4px solid #0D9488; /* Border kiri biru */
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        body.dark-mode .progress-section.delivery-section { background: #122a2a; border-left-color: #0D9488; }
+        
+        .section-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .progress-section.pickup-section .section-title i { color: #f59e0b; }
+        .progress-section.delivery-section .section-title i { color: #0D9488; }
+        
+        .order-list-tracking { list-style: none; }
+        .order-list-tracking li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.75rem;
+        }
+        .order-list-tracking li:last-child { border-bottom: none; }
+        .status-badge-tracking { width: 28px; text-align: center; font-size: 1rem; }
+        .status-badge-tracking.completed { color: #10b981; }
+        .status-badge-tracking.progress { color: #f59e0b; animation: pulse 1s infinite; }
+        .status-badge-tracking.pending { color: #94a3b8; }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .order-resi-tracking { font-weight: 600; flex: 1; }
+        .order-customer-tracking { font-size: 0.65rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+        .lokasi-text { font-size: 0.65rem; color: #64748b; margin-top: 4px; margin-left: 40px; display: flex; align-items: center; gap: 4px; }
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 8px 0 12px 0;
+            overflow: hidden;
+        }
+        .progress-bar-fill.pickup { background: #f59e0b; }
+        .progress-bar-fill.delivery { background: #0D9488; }
+        
+        @media (max-width: 1200px) {
+            .hero-cards { grid-template-columns: repeat(3, 1fr); }
+            .four-columns { flex-wrap: wrap; }
+            .pickup-list-panel, .delivery-list-panel, .order-panel, .map-panel { min-width: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="logo-area">
+        <div class="logo-icon">D</div>
+        <div class="logo-text"><h1>DAKA Express</h1><p>Dispatch Center</p></div>
+    </div>
+    <div class="right-header">
+        <div class="notification-bell" id="notificationBell"><i class="fas fa-bell"></i><span class="notification-badge" id="notifCount">0</span></div>
+        <div class="admin-profile"><div class="admin-info"><div class="admin-name" id="adminName">Admin Kurir</div><div class="admin-role">Dispatch Manager</div></div><div class="admin-avatar" id="adminAvatar">A</div></div>
+        <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="hero-section">
+        <div class="hero-cards">
+            <div class="hero-card"><div class="hero-info"><h4>📦 Total Order Hari Ini</h4><div class="value" id="totalOrderToday">0</div></div><div class="hero-icon"><i class="fas fa-box"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>🚚 Pickup Pending</h4><div class="value" id="pickupPending">0</div></div><div class="hero-icon"><i class="fas fa-hand-holding"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>🚛 Delivery Pending</h4><div class="value" id="deliveryPending">0</div></div><div class="hero-icon"><i class="fas fa-truck"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>✅ Pickup Selesai</h4><div class="value" id="pickupDone">0</div></div><div class="hero-icon"><i class="fas fa-check-circle"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>🏁 Delivery Selesai</h4><div class="value" id="deliveryDone">0</div></div><div class="hero-icon"><i class="fas fa-flag-checkered"></i></div></div>
+            <div class="hero-card"><div class="hero-info"><h4>🏍️ Total Kurir</h4><div class="value" id="totalKurir">0</div></div><div class="hero-icon"><i class="fas fa-motorcycle"></i></div></div>
+        </div>
+    </div>
+
+    <div class="four-columns">
+        <div class="pickup-list-panel">
+            <div class="panel-header"><h3><i class="fas fa-hand-holding"></i> Pickup Kurir</h3></div>
+            <div class="panel-search"><input type="text" id="searchPickup" placeholder="Cari kurir..." onkeyup="filterPickupList()"></div>
+            <div class="panel-items" id="pickupKurirList"></div>
+        </div>
+
+        <div class="delivery-list-panel">
+            <div class="panel-header"><h3><i class="fas fa-truck"></i> Delivery Kurir</h3></div>
+            <div class="panel-search"><input type="text" id="searchDelivery" placeholder="Cari kurir..." onkeyup="filterDeliveryList()"></div>
+            <div class="panel-items" id="deliveryKurirList"></div>
+        </div>
+
+        <div class="order-panel">
+            <div class="order-header">
+                <h3><i class="fas fa-clipboard-list"></i> Daftar Order (Sudah Dijadwalkan)</h3>
+                <div class="order-filter">
+                    <input type="text" id="searchOrder" placeholder="🔍 Cari No Resi / Pengirim / Penerima / Alamat..." onkeyup="filterOrderList()">
+                    <input type="date" id="filterDate" onchange="loadAllData()" style="width: auto;">
+                </div>
+            </div>
+            <div class="order-items" id="orderList"></div>
+        </div>
+
+        <div class="map-panel">
+            <div class="map-header">
+                <h3><i class="fas fa-map-marked-alt"></i> Live Tracking</h3>
+                <div class="tracking-toggle" id="trackingToggle">
+                    <button class="toggle-maps active" onclick="setTrackingMode('maps')">🗺️ MAPS</button>
+                    <button class="toggle-otomatis" onclick="setTrackingMode('otomatis')">📋 OTOMATIS</button>
+                </div>
+            </div>
+            <div class="tracking-content" id="trackingContent">
+                <div id="map" style="height: 100%; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:3000/api';
+    const token = localStorage.getItem('admin_token');
+    const role = localStorage.getItem('admin_role');
+    const adminName = localStorage.getItem('admin_name');
+    
+    if (!token || (role !== 'admin_kurir' && role !== 'super_admin')) {
+        window.location.href = 'login.html';
+    }
+    
+    document.getElementById('adminName').innerText = adminName || 'Admin Kurir';
+    document.getElementById('adminAvatar').innerText = (adminName || 'Admin Kurir').charAt(0);
+    
+    let allKurir = [];
+    let allOrders = [];
+    let map = null;
+    let markers = [];
+    let currentTrackingMode = 'maps';
+    let otomatisInterval = null;
+    
+    async function getTodayWIB() {
+        try {
+            const res = await fetch('/api/time/wib');
+            const data = await res.json();
+            return data.today;
+        } catch(e) {
+            return new Date().toISOString().split('T')[0];
+        }
+    }
+    
+    function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+    
+    async function fetchAPI(endpoint, options = {}) {
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                ...options
+            });
+            return await response.json();
+        } catch(e) { console.error(e); return null; }
+    }
+    
+    async function loadAllData() {
+        try {
+            const todayWIB = await getTodayWIB();
+            if(document.getElementById('filterDate')) document.getElementById('filterDate').value = todayWIB;
+            
+            const csOrdersRes = await fetchAPI('/cs/orders');
+            if(csOrdersRes?.success) {
+                allOrders = csOrdersRes.orders.filter(o => o.status === 'dijadwalkan');
+            }
+            
+            const usersRes = await fetchAPI('/admin/users');
+            if(usersRes?.success) {
+                allKurir = usersRes.data.filter(u => u.role === 'kurir' && u.status === 'active');
+                console.log('Kurir loaded:', allKurir);
+            }
+            
+            // Proses data untuk tracking
+            allKurir.forEach(k => {
+                k.pickupOrdersList = allOrders.filter(o => o.assignedPickupKurirId === k.id).sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+                k.deliveryOrdersList = allOrders.filter(o => o.assignedDeliveryKurirId === k.id).sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+                k.totalPickup = k.pickupOrdersList.length;
+                k.totalDelivery = k.deliveryOrdersList.length;
+                k.completedPickup = k.pickupOrdersList.filter(o => o.pickupStatus === 'done').length;
+                k.completedDelivery = k.deliveryOrdersList.filter(o => o.deliveryStatus === 'done').length;
+                k.pickupTask = k.totalPickup;
+                k.deliveryTask = k.totalDelivery;
+            });
+            
+            updateHeroCards();
+            renderPickupKurirList();
+            renderDeliveryKurirList();
+            renderOrderList();
+            
+            if (currentTrackingMode === 'maps') {
+                initMap();
+            } else {
+                renderOtomatisMode();
+            }
+            updateNotifications();
+        } catch (error) {
+            console.error('Error loading data:', error);
+        }
+    }
+    
+    function updateHeroCards() {
+        const total = allOrders.length;
+        const pickupPending = allOrders.filter(o => !o.assignedPickupKurirId).length;
+        const deliveryPending = allOrders.filter(o => !o.assignedDeliveryKurirId).length;
+        const pickupDone = allOrders.filter(o => o.pickupStatus === 'done').length;
+        const deliveryDone = allOrders.filter(o => o.deliveryStatus === 'done').length;
+        const totalKurirAktif = allKurir.length;
+        
+        document.getElementById('totalOrderToday').innerText = total;
+        document.getElementById('pickupPending').innerText = pickupPending;
+        document.getElementById('deliveryPending').innerText = deliveryPending;
+        document.getElementById('pickupDone').innerText = pickupDone;
+        document.getElementById('deliveryDone').innerText = deliveryDone;
+        document.getElementById('totalKurir').innerText = totalKurirAktif;
+    }
+    
+    function updateNotifications() {
+        const pendingCount = allOrders.filter(o => (!o.assignedPickupKurirId || !o.assignedDeliveryKurirId)).length;
+        const badge = document.getElementById('notifCount');
+        if(badge) badge.innerText = pendingCount;
+    }
+    
+    // ==================== RENDER PICKUP KURIR ====================
+    function renderPickupKurirList() {
+        const search = document.getElementById('searchPickup')?.value.toLowerCase() || '';
+        let filtered = allKurir.filter(k => k.name.toLowerCase().includes(search));
+        filtered.sort((a, b) => (b.pickupTask || 0) - (a.pickupTask || 0));
+        const container = document.getElementById('pickupKurirList');
+        if(container) {
+            container.innerHTML = filtered.map(kurir => {
+                const assignedOrders = allOrders.filter(o => o.assignedPickupKurirId === kurir.id);
+                return `
+                    <div class="kurir-item-parent">
+                        <div class="kurir-item" onclick="togglePickupOrders(${kurir.id})">
+                            <div class="kurir-avatar">${kurir.name.charAt(0)}</div>
+                            <div class="kurir-info">
+                                <div class="kurir-name">${kurir.name} <span class="kurir-badge">${kurir.pickupTask || 0} tugas</span></div>
+                                <div class="kurir-status"><span class="status-online">● Online</span> | ${kurir.area || '-'}</div>
+                                <div class="kurir-task">📦 Pickup: ${kurir.pickupTask || 0} order</div>
+                            </div>
+                            <div class="toggle-icon"><i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <div class="kurir-orders-list" id="pickupOrders_${kurir.id}" style="display: none;">
+                            ${assignedOrders.length > 0 ? assignedOrders.map(order => `
+                                <div class="kurir-order-item">
+                                    <div class="order-noresi">📦 ${order.noResi}</div>
+                                    <div>${order.pengirim} → ${order.penerima}</div>
+                                    <div>📍 ${(order.pengirimAlamat || '').substring(0, 35)}</div>
+                                    <div><small>Status: ${order.pickupStatus || 'pending'}</small></div>
+                                </div>
+                            `).join('') : '<div style="padding: 8px; color: #94a3b8;">Tidak ada order pickup</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+    
+    // ==================== RENDER DELIVERY KURIR ====================
+    function renderDeliveryKurirList() {
+        const search = document.getElementById('searchDelivery')?.value.toLowerCase() || '';
+        let filtered = allKurir.filter(k => k.name.toLowerCase().includes(search));
+        filtered.sort((a, b) => (b.deliveryTask || 0) - (a.deliveryTask || 0));
+        const container = document.getElementById('deliveryKurirList');
+        if(container) {
+            container.innerHTML = filtered.map(kurir => {
+                const assignedOrders = allOrders.filter(o => o.assignedDeliveryKurirId === kurir.id);
+                return `
+                    <div class="kurir-item-parent">
+                        <div class="kurir-item" onclick="toggleDeliveryOrders(${kurir.id})">
+                            <div class="kurir-avatar">${kurir.name.charAt(0)}</div>
+                            <div class="kurir-info">
+                                <div class="kurir-name">${kurir.name} <span class="kurir-badge">${kurir.deliveryTask || 0} tugas</span></div>
+                                <div class="kurir-status"><span class="status-online">● Online</span> | ${kurir.area || '-'}</div>
+                                <div class="kurir-task">🚚 Delivery: ${kurir.deliveryTask || 0} order</div>
+                            </div>
+                            <div class="toggle-icon"><i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <div class="kurir-orders-list" id="deliveryOrders_${kurir.id}" style="display: none;">
+                            ${assignedOrders.length > 0 ? assignedOrders.map(order => `
+                                <div class="kurir-order-item">
+                                    <div class="order-noresi">📦 ${order.noResi}</div>
+                                    <div>${order.pengirim} → ${order.penerima}</div>
+                                    <div>📍 ${(order.penerimaAlamat || '').substring(0, 35)}</div>
+                                    <div><small>Status: ${order.deliveryStatus || 'pending'}</small></div>
+                                </div>
+                            `).join('') : '<div style="padding: 8px; color: #94a3b8;">Tidak ada order delivery</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+    
+    // ==================== RENDER DAFTAR ORDER ====================
+    function renderOrderList() {
+        const filterDate = document.getElementById('filterDate').value;
+        const searchTerm = document.getElementById('searchOrder')?.value.toLowerCase() || '';
+        let filtered = [...allOrders];
+        if (filterDate) filtered = filtered.filter(o => o.scheduleDate === filterDate);
+        if (searchTerm) {
+            filtered = filtered.filter(o => 
+                (o.noResi && o.noResi.toLowerCase().includes(searchTerm)) ||
+                (o.pengirim && o.pengirim.toLowerCase().includes(searchTerm)) ||
+                (o.penerima && o.penerima.toLowerCase().includes(searchTerm))
+            );
+        }
+        const container = document.getElementById('orderList');
+        if(filtered.length === 0) {
+            if(container) container.innerHTML = '<div style="text-align:center; padding:40px;">✨ Tidak ada order ✨</div>';
+            return;
+        }
+        if(container) {
+            container.innerHTML = filtered.map((order, index) => {
+                const pickupKurir = allKurir.find(k => k.id === order.assignedPickupKurirId);
+                const deliveryKurir = allKurir.find(k => k.id === order.assignedDeliveryKurirId);
+                return `
+                    <div class="order-card">
+                        <div class="order-number">#${index + 1}</div>
+                        <div class="order-resi">📦 ${order.noResi}</div>
+                        <div class="order-customer">${order.pengirim} → ${order.penerima}</div>
+                        <div class="order-address">📍 Pickup: ${(order.pengirimAlamat || '').substring(0, 50)}</div>
+                        <div class="order-address">🎯 Delivery: ${(order.penerimaAlamat || '').substring(0, 50)}</div>
+                        <div class="assign-section pickup">
+                            <div class="assign-header"><span>📌 PICKUP</span><span class="${pickupKurir ? 'status-assigned' : 'status-pending'}">${pickupKurir ? `<i class="fas fa-check-circle"></i> ${pickupKurir.name}` : `<i class="fas fa-clock"></i> Pending`}</span></div>
+                            ${!pickupKurir ? `<div class="assign-controls"><select class="assign-select" id="pickupSelect_${order.id}"><option value="">Pilih Kurir Pickup</option>${allKurir.map(k => `<option value="${k.id}">${k.name}</option>`).join('')}</select><button class="assign-btn" onclick="assignOrder(${order.id}, 'pickup')"><i class="fas fa-save"></i> Assign</button></div>` : ''}
+                        </div>
+                        <div class="assign-section delivery">
+                            <div class="assign-header"><span>🚚 DELIVERY</span><span class="${deliveryKurir ? 'status-assigned' : 'status-pending'}">${deliveryKurir ? `<i class="fas fa-check-circle"></i> ${deliveryKurir.name}` : `<i class="fas fa-clock"></i> Pending`}</span></div>
+                            ${!deliveryKurir ? `<div class="assign-controls"><select class="assign-select" id="deliverySelect_${order.id}"><option value="">Pilih Kurir Delivery</option>${allKurir.map(k => `<option value="${k.id}">${k.name}</option>`).join('')}</select><button class="assign-btn delivery" onclick="assignOrder(${order.id}, 'delivery')"><i class="fas fa-save"></i> Assign</button></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+    
+    function filterOrderList() { renderOrderList(); }
+    
+    async function assignOrder(orderId, type) {
+        const selectId = type === 'pickup' ? `pickupSelect_${orderId}` : `deliverySelect_${orderId}`;
+        const select = document.getElementById(selectId);
+        const kurirId = select ? parseInt(select.value) : null;
+        if(!kurirId) { alert('Pilih kurir dulu!'); return; }
+        const kurir = allKurir.find(k => k.id === kurirId);
+        if(!kurir) { alert('Kurir tidak ditemukan'); return; }
+        const body = { orderId };
+        if(type === 'pickup') {
+            body.assignedPickupKurirId = kurir.id;
+            body.assignedPickupKurirName = kurir.name;
+            body.pickupStatus = 'assigned';
+        } else {
+            body.assignedDeliveryKurirId = kurir.id;
+            body.assignedDeliveryKurirName = kurir.name;
+            body.deliveryStatus = 'assigned';
+        }
+        try {
+            const res = await fetch('/api/order/status', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const result = await res.json();
+            if(result.success) {
+                alert(`✅ ${type.toUpperCase()} berhasil diassign ke ${kurir.name}`);
+                await loadAllData();
+            } else { alert('Gagal assign!'); }
+        } catch(e) { alert('Error: ' + e.message); }
+    }
+    
+    function togglePickupOrders(kurirId) {
+        const div = document.getElementById(`pickupOrders_${kurirId}`);
+        if (div) div.style.display = div.style.display === 'none' ? 'block' : 'none';
+    }
+    function toggleDeliveryOrders(kurirId) {
+        const div = document.getElementById(`deliveryOrders_${kurirId}`);
+        if (div) div.style.display = div.style.display === 'none' ? 'block' : 'none';
+    }
+    function filterPickupList() { renderPickupKurirList(); }
+    function filterDeliveryList() { renderDeliveryKurirList(); }
+    
+    // ==================== MODE MAPS ====================
+    function initMap() {
+        if(map) { map.remove(); markers = []; }
+        map = L.map('map').setView([-7.7956, 110.3695], 12);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+        const pickupIcon = L.divIcon({ html: '<div style="background:#F07B1A; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white;"><i class="fas fa-hand-holding" style="color:white; font-size:14px;"></i></div>', iconSize: [32, 32] });
+        const bounds = [];
+        allOrders.forEach(order => {
+            const lat = -7.7956 + (Math.random() - 0.5) * 0.05;
+            const lng = 110.3695 + (Math.random() - 0.5) * 0.05;
+            L.marker([lat, lng], { icon: pickupIcon }).addTo(map).bindPopup(`<b>📦 ${order.noResi}</b><br>${order.pengirim} → ${order.penerima}<br>Pickup: ${order.assignedPickupKurirName || 'Belum assign'}`);
+            bounds.push([lat, lng]);
+        });
+        if(bounds.length > 0) map.fitBounds(bounds, { padding: [50, 50] });
+    }
+    
+    // ==================== MODE OTOMATIS (DENGAN HEADER WARNA BARU) ====================
+    function renderOtomatisMode() {
+        const container = document.getElementById('trackingContent');
+        if (!container) return;
+        const activeKurir = allKurir.filter(k => (k.totalPickup + k.totalDelivery) > 0);
+        if (activeKurir.length === 0) {
+            container.innerHTML = '<div class="otomatis-container"><div style="text-align:center; padding:40px;">✨ Tidak ada kurir yang sedang bertugas ✨</div></div>';
+            return;
+        }
+        
+        container.innerHTML = `<div class="otomatis-container">
+            ${activeKurir.map(kurir => {
+                const totalPickup = kurir.totalPickup;
+                const completedPickup = kurir.completedPickup;
+                const pickupPercent = totalPickup > 0 ? (completedPickup / totalPickup) * 100 : 0;
+                const totalDelivery = kurir.totalDelivery;
+                const completedDelivery = kurir.completedDelivery;
+                const deliveryPercent = totalDelivery > 0 ? (completedDelivery / totalDelivery) * 100 : 0;
+                
+                const sortedPickupOrders = [...kurir.pickupOrdersList].sort((a, b) => {
+                    if (a.pickupStatus === 'done' && b.pickupStatus !== 'done') return 1;
+                    if (a.pickupStatus !== 'done' && b.pickupStatus === 'done') return -1;
+                    return 0;
+                });
+                const sortedDeliveryOrders = [...kurir.deliveryOrdersList].sort((a, b) => {
+                    if (a.deliveryStatus === 'done' && b.deliveryStatus !== 'done') return 1;
+                    if (a.deliveryStatus !== 'done' && b.deliveryStatus === 'done') return -1;
+                    return 0;
+                });
+                
+                return `
+                    <div class="kurir-tracking-card">
+                        <div class="pickup-header">
+                            <i class="fas fa-hand-holding"></i> PICKUP - ${kurir.name}
+                            <span style="margin-left:auto; font-size:0.7rem;">${completedPickup}/${totalPickup} selesai</span>
+                        </div>
+                        <div class="kurir-tracking-body">
+                            ${totalPickup > 0 ? `
+                                <div class="progress-section pickup-section">
+                                    <div class="section-title pickup-title"><i class="fas fa-hand-holding"></i> PICKUP PROGRESS <span style="margin-left:auto;">${completedPickup}/${totalPickup} selesai</span></div>
+                                    <div class="progress-bar"><div class="progress-bar-fill pickup" style="width: ${pickupPercent}%;"></div></div>
+                                    <ul class="order-list-tracking">${sortedPickupOrders.map(order => {
+                                        let statusIcon = '<i class="fas fa-clock"></i>', statusClass = 'pending', locationText = 'Menunggu diassign';
+                                        if (order.pickupStatus === 'assigned' || order.pickupStatus === 'progress') { statusIcon = '<i class="fas fa-spinner fa-pulse"></i>'; statusClass = 'progress'; locationText = order.pengirimAlamat?.substring(0, 30) || 'Dalam perjalanan...'; }
+                                        else if (order.pickupStatus === 'done') { statusIcon = '<i class="fas fa-check-circle"></i>'; statusClass = 'completed'; locationText = 'Pickup selesai'; }
+                                        return `<li><div class="status-badge-tracking ${statusClass}">${statusIcon}</div><div class="order-resi-tracking">${order.noResi}</div><div class="order-customer-tracking">${order.pengirim} → ${order.penerima}</div></li>${(order.pickupStatus === 'assigned' || order.pickupStatus === 'progress') ? `<div class="lokasi-text"><i class="fas fa-location-dot"></i> ${locationText}</div>` : ''}`;
+                                    }).join('')}</ul>
+                                </div>
+                            ` : '<div style="padding: 16px; text-align:center; color:#94a3b8;">Tidak ada order pickup</div>'}
+                        </div>
+                    </div>
+                    
+                    <div class="kurir-tracking-card" style="margin-top: 12px;">
+                        <div class="delivery-header">
+                            <i class="fas fa-truck"></i> DELIVERY - ${kurir.name}
+                            <span style="margin-left:auto; font-size:0.7rem;">${completedDelivery}/${totalDelivery} selesai</span>
+                        </div>
+                        <div class="kurir-tracking-body">
+                            ${totalDelivery > 0 ? `
+                                <div class="progress-section delivery-section">
+                                    <div class="section-title delivery-title"><i class="fas fa-truck"></i> DELIVERY PROGRESS <span style="margin-left:auto;">${completedDelivery}/${totalDelivery} selesai</span></div>
+                                    <div class="progress-bar"><div class="progress-bar-fill delivery" style="width: ${deliveryPercent}%;"></div></div>
+                                    <ul class="order-list-tracking">${sortedDeliveryOrders.map(order => {
+                                        let statusIcon = '<i class="fas fa-clock"></i>', statusClass = 'pending', locationText = 'Menunggu diassign';
+                                        if (order.deliveryStatus === 'assigned' || order.deliveryStatus === 'progress') { statusIcon = '<i class="fas fa-spinner fa-pulse"></i>'; statusClass = 'progress'; locationText = order.penerimaAlamat?.substring(0, 30) || 'Dalam perjalanan...'; }
+                                        else if (order.deliveryStatus === 'done') { statusIcon = '<i class="fas fa-check-circle"></i>'; statusClass = 'completed'; locationText = 'Delivery selesai'; }
+                                        return `<li><div class="status-badge-tracking ${statusClass}">${statusIcon}</div><div class="order-resi-tracking">${order.noResi}</div><div class="order-customer-tracking">${order.pengirim} → ${order.penerima}</div></li>${(order.deliveryStatus === 'assigned' || order.deliveryStatus === 'progress') ? `<div class="lokasi-text"><i class="fas fa-location-dot"></i> ${locationText}</div>` : ''}`;
+                                    }).join('')}</ul>
+                                </div>
+                            ` : '<div style="padding: 16px; text-align:center; color:#94a3b8;">Tidak ada order delivery</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>`;
+    }
+    
+    function setTrackingMode(mode) {
+        currentTrackingMode = mode;
+        document.querySelector('.toggle-maps').classList.toggle('active', mode === 'maps');
+        document.querySelector('.toggle-otomatis').classList.toggle('active', mode === 'otomatis');
+        const contentContainer = document.getElementById('trackingContent');
+        if (mode === 'maps') {
+            contentContainer.innerHTML = '<div id="map" style="height: 100%; width: 100%;"></div>';
+            setTimeout(() => initMap(), 100);
+        } else { renderOtomatisMode(); }
+    }
+    
+    if (otomatisInterval) clearInterval(otomatisInterval);
+    otomatisInterval = setInterval(() => { if (currentTrackingMode === 'otomatis') loadAllData(); }, 5000);
+    setInterval(loadAllData, 30000);
+    loadAllData();
+    
+    window.togglePickupOrders = togglePickupOrders; window.toggleDeliveryOrders = toggleDeliveryOrders;
+    window.filterPickupList = filterPickupList; window.filterDeliveryList = filterDeliveryList;
+    window.filterOrderList = filterOrderList; window.assignOrder = assignOrder;
+    window.setTrackingMode = setTrackingMode; window.logout = logout; window.toggleDarkMode = toggleDarkMode;
+</script>
+</body>
+</html>

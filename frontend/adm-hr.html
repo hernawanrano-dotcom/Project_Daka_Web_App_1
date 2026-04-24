@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin HR - Daka Express</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* SEMUA CSS SAMA PERSIS SEPERTI FILE ASLI ANDA */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+        body.dark-mode { background: #0f172a; color: #f1f5f9; }
+        body.dark-mode .card, body.dark-mode .header { background: #1e293b; }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100%;
+            background: #1e293b;
+            color: white;
+            padding: 24px;
+            z-index: 100;
+        }
+        .sidebar h2 { color: #f59e0b; margin-bottom: 32px; font-size: 1.5rem; }
+        .sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .sidebar nav a:hover, .sidebar nav a.active { background: #334155; color: white; }
+        .main-content { margin-left: 260px; padding: 24px; }
+        .header {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .stat-card { background: #1e293b; }
+        .stat-card h4 { color: #64748b; font-size: 0.75rem; margin-bottom: 8px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 700; color: #0D9488; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+        .btn-primary { background: #0D9488; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-danger { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .btn-warning { background: #f59e0b; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .btn-reset { background: #8b5cf6; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-weight: 600; }
+        body.dark-mode th { background: #334155; }
+        .status-active { background: #d1fae5; color: #059669; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; display: inline-block; }
+        .status-inactive { background: #fee2e2; color: #dc2626; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; display: inline-block; }
+        .btn-logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .btn-back { background: #8b5cf6; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; margin-right: 10px; }
+        .btn-back:hover { background: #7c3aed; }
+        .dark-toggle { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 8px; border-radius: 50%; }
+        .loading { text-align: center; padding: 40px; color: #64748b; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.8rem; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; }
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .main-content { margin-left: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>DAKA <span style="color:white;">Express</span></h2>
+        <nav>
+            <a class="active" onclick="showDashboard()"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a onclick="showEmployees()"><i class="fas fa-users"></i> Kelola Karyawan</a>
+            <a onclick="showAllUsers()"><i class="fas fa-id-card"></i> Semua User</a>
+        </nav>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1 id="pageTitle">Dashboard Admin HR</h1>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <span>👋 Halo, <strong id="adminName"></strong></span>
+                <button id="backButton" class="btn-back" onclick="goBackToSuperAdmin()" style="display:none;">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Super Admin
+                </button>
+                <button class="dark-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        
+        <div id="dashboardContent">
+            <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+        </div>
+    </div>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah User</h3>
+                <button class="close-modal" onclick="closeUserModal()">&times;</button>
+            </div>
+            <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="userName"></div>
+            <div class="form-group"><label>Email *</label><input type="email" id="userEmail"></div>
+            <div class="form-group"><label>No HP</label><input type="text" id="userPhone"></div>
+            <div class="form-group"><label>Role *</label><select id="userRole"><option value="super_admin">Super Admin</option><option value="admin_cs">Admin CS</option><option value="admin_kurir">Admin Kurir</option><option value="admin_keuangan">Admin Keuangan</option><option value="admin_hr">Admin HR</option><option value="admin_membership">Admin Membership</option><option value="admin_partners">Admin Partners</option><option value="kurir">Kurir</option><option value="customer">Customer</option></select></div>
+            <div class="form-group"><label>Area (khusus kurir)</label><input type="text" id="userArea" placeholder="Contoh: Sleman"></div>
+            <div class="form-group"><label>Status</label><select id="userStatus"><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></div>
+            <div class="form-group"><label>Password *</label><input type="password" id="userPassword" placeholder="Minimal 6 karakter"></div>
+            <button class="btn-primary" onclick="saveUser()" style="width:100%; margin-top:10px;">Simpan</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        
+        const token = localStorage.getItem('admin_token');
+        const role = localStorage.getItem('admin_role');
+        const adminName = localStorage.getItem('admin_name');
+        
+        if (!token || (role !== 'admin_hr' && role !== 'super_admin')) {
+            window.location.href = 'login.html';
+        }
+        
+        document.getElementById('adminName').innerText = adminName || 'Admin HR';
+        
+        const isSuperAdmin = role === 'super_admin';
+        if (isSuperAdmin) {
+            const backBtn = document.getElementById('backButton');
+            if (backBtn) backBtn.style.display = 'inline-block';
+        }
+        
+        function goBackToSuperAdmin() {
+            window.location.href = 'super-admin.html';
+        }
+        
+        let allUsers = [];
+        let currentEditId = null;
+        let currentTab = 'dashboard';
+        
+        async function fetchAPI(endpoint, options = {}) {
+            try {
+                const defaultOptions = {
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        'Authorization': `Bearer ${token}` 
+                    }
+                };
+                const response = await fetch(`${API_BASE}${endpoint}`, { ...defaultOptions, ...options });
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { success: false, message: error.message };
+            }
+        }
+        
+        async function loadUsers() {
+            const data = await fetchAPI('/admin/users');
+            if (data.success) { 
+                allUsers = data.data; 
+                return true; 
+            }
+            return false;
+        }
+        
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+        
+        // ========== FUNGSI RESET PASSWORD ==========
+        async function resetPassword(userId) {
+            const newPassword = prompt('Masukkan password baru (minimal 6 karakter):');
+            if (!newPassword || newPassword.length < 6) {
+                alert('Password minimal 6 karakter!');
+                return;
+            }
+            
+            const result = await fetchAPI(`/admin/users/${userId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ password: newPassword })
+            });
+            
+            if (result.success) {
+                alert('Password berhasil diubah!');
+            } else {
+                alert('Gagal mengubah password: ' + result.message);
+            }
+        }
+        
+        async function showDashboard() {
+            currentTab = 'dashboard';
+            document.getElementById('pageTitle').innerText = 'Dashboard Admin HR';
+            document.getElementById('dashboardContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+            await loadUsers();
+            const total = allUsers.length;
+            const aktif = allUsers.filter(u => u.status === 'active').length;
+            const adminCount = allUsers.filter(u => u.role !== 'customer').length;
+            const customerCount = allUsers.filter(u => u.role === 'customer').length;
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><h4>👥 Total User</h4><div class="value">${total}</div></div>
+                    <div class="stat-card"><h4>✅ User Aktif</h4><div class="value">${aktif}</div></div>
+                    <div class="stat-card"><h4>👔 Admin & Staff</h4><div class="value">${adminCount}</div></div>
+                    <div class="stat-card"><h4>👤 Customer</h4><div class="value">${customerCount}</div></div>
+                </div>
+                <div class="card"><h3>📊 Ringkasan User per Role</h3><div class="table-wrapper"><table><thead><tr><th>Role</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>${['super_admin','admin_cs','admin_kurir','admin_keuangan','admin_hr','admin_membership','admin_partners','kurir','customer'].map(r => { const count = allUsers.filter(u => u.role === r).length; const activeCount = allUsers.filter(u => u.role === r && u.status === 'active').length; return `<tr><td style="font-weight:600;">${r}</td><td style="text-align:center;">${count}</td><td style="text-align:center;">${activeCount} aktif</td>`; }).join('')}</tbody></table></div></div>
+            `;
+        }
+        
+        async function showEmployees() {
+            currentTab = 'employees';
+            document.getElementById('pageTitle').innerText = 'Kelola Karyawan & Admin';
+            document.getElementById('dashboardContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+            await loadUsers();
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="card"><h3>👔 Data Karyawan & Admin <button class="btn-primary" onclick="openUserModal()" style="margin-left:15px;"><i class="fas fa-plus"></i> Tambah User</button></h3>
+                <div class="filter-bar"><input type="text" id="searchInput" placeholder="🔍 Cari nama, email..." onkeyup="filterEmployees()"><select id="filterRole" onchange="filterEmployees()"><option value="">Semua Role</option><option value="super_admin">Super Admin</option><option value="admin_cs">Admin CS</option><option value="admin_kurir">Admin Kurir</option><option value="admin_keuangan">Admin Keuangan</option><option value="admin_hr">Admin HR</option><option value="admin_membership">Admin Membership</option><option value="admin_partners">Admin Partners</option><option value="kurir">Kurir</option></select><select id="filterStatusEmp" onchange="filterEmployees()"><option value="">Semua Status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></div>
+                <div class="table-wrapper"><table id="employeeTable"><thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>No HP</th><th>Area</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>
+            `;
+            renderEmployeeTable();
+        }
+        
+        function filterEmployees() { renderEmployeeTable(); }
+        
+        function renderEmployeeTable() {
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const filterRole = document.getElementById('filterRole')?.value || '';
+            const filterStatus = document.getElementById('filterStatusEmp')?.value || '';
+            let filtered = allUsers.filter(u => u.role !== 'customer');
+            if (searchTerm) filtered = filtered.filter(u => u.name.toLowerCase().includes(searchTerm) || u.email.toLowerCase().includes(searchTerm));
+            if (filterRole) filtered = filtered.filter(u => u.role === filterRole);
+            if (filterStatus) filtered = filtered.filter(u => u.status === filterStatus);
+            const tbody = document.querySelector('#employeeTable tbody');
+            if (tbody) {
+                tbody.innerHTML = filtered.map(u => `
+                    <tr>
+                        <td><strong>${u.name}</strong></td>
+                        <td>${u.email}</td>
+                        <td>${u.role}</td>
+                        <td>${u.phone || '-'}</td>
+                        <td>${u.area || '-'}</td>
+                        <td><span class="${u.status === 'active' ? 'status-active' : 'status-inactive'}">${u.status === 'active' ? 'Aktif' : 'Nonaktif'}</span></td>
+                        <td>
+                            <button class="btn-warning" onclick="editUser(${u.id})" style="margin-right:5px;">Edit</button>
+                            <button class="btn-reset" onclick="resetPassword(${u.id})">Reset Password</button>
+                            <button class="btn-danger" onclick="deleteUser(${u.id})">Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        async function showAllUsers() {
+            currentTab = 'allusers';
+            document.getElementById('pageTitle').innerText = 'Semua User (Termasuk Customer)';
+            document.getElementById('dashboardContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+            await loadUsers();
+            document.getElementById('dashboardContent').innerHTML = `
+                <div class="card"><h3>📋 Semua User <button class="btn-primary" onclick="openUserModal()" style="margin-left:15px;"><i class="fas fa-plus"></i> Tambah User</button></h3>
+                <div class="filter-bar"><input type="text" id="searchInputAll" placeholder="🔍 Cari nama, email..." onkeyup="filterAllUsers()"><select id="filterRoleAll" onchange="filterAllUsers()"><option value="">Semua Role</option><option value="super_admin">Super Admin</option><option value="admin_cs">Admin CS</option><option value="admin_kurir">Admin Kurir</option><option value="admin_keuangan">Admin Keuangan</option><option value="admin_hr">Admin HR</option><option value="admin_membership">Admin Membership</option><option value="admin_partners">Admin Partners</option><option value="kurir">Kurir</option><option value="customer">Customer</option></select><select id="filterStatusAll" onchange="filterAllUsers()"><option value="">Semua Status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></div>
+                <div class="table-wrapper"><table id="allUsersTable"><thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>No HP</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>
+            `;
+            renderAllUsersTable();
+        }
+        
+        function filterAllUsers() { renderAllUsersTable(); }
+        
+        function renderAllUsersTable() {
+            const searchTerm = document.getElementById('searchInputAll')?.value.toLowerCase() || '';
+            const filterRole = document.getElementById('filterRoleAll')?.value || '';
+            const filterStatus = document.getElementById('filterStatusAll')?.value || '';
+            let filtered = [...allUsers];
+            if (searchTerm) filtered = filtered.filter(u => u.name.toLowerCase().includes(searchTerm) || u.email.toLowerCase().includes(searchTerm));
+            if (filterRole) filtered = filtered.filter(u => u.role === filterRole);
+            if (filterStatus) filtered = filtered.filter(u => u.status === filterStatus);
+            const tbody = document.querySelector('#allUsersTable tbody');
+            if (tbody) {
+                tbody.innerHTML = filtered.map(u => `
+                    <tr>
+                        <td><strong>${u.name}</strong></td>
+                        <td>${u.email}</td>
+                        <td>${u.role}</td>
+                        <td>${u.phone || '-'}</td>
+                        <td><span class="${u.status === 'active' ? 'status-active' : 'status-inactive'}">${u.status === 'active' ? 'Aktif' : 'Nonaktif'}</span></td>
+                        <td>
+                            <button class="btn-warning" onclick="editUser(${u.id})" style="margin-right:5px;">Edit</button>
+                            <button class="btn-reset" onclick="resetPassword(${u.id})">Reset Password</button>
+                            <button class="btn-danger" onclick="deleteUser(${u.id})">Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        function openUserModal(editId = null) {
+            currentEditId = editId;
+            const user = editId ? allUsers.find(u => u.id === editId) : null;
+            document.getElementById('modalTitle').innerText = user ? 'Edit User' : 'Tambah User Baru';
+            document.getElementById('userName').value = user?.name || '';
+            document.getElementById('userEmail').value = user?.email || '';
+            document.getElementById('userPhone').value = user?.phone || '';
+            document.getElementById('userRole').value = user?.role || 'customer';
+            document.getElementById('userArea').value = user?.area || '';
+            document.getElementById('userStatus').value = user?.status || 'active';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userModal').style.display = 'flex';
+        }
+        
+        function editUser(id) { openUserModal(id); }
+        
+        async function saveUser() {
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const phone = document.getElementById('userPhone').value;
+            const role = document.getElementById('userRole').value;
+            const area = document.getElementById('userArea').value;
+            const status = document.getElementById('userStatus').value;
+            const password = document.getElementById('userPassword').value;
+            
+            if (!name || !email) { alert('Nama dan Email wajib diisi!'); return; }
+            if (!currentEditId && !password) { alert('Password wajib diisi untuk user baru!'); return; }
+            if (password && password.length < 6) { alert('Password minimal 6 karakter!'); return; }
+            
+            const data = { name, email, phone, role, area, status };
+            if (password) data.password = password;
+            
+            let result;
+            if (currentEditId) {
+                result = await fetchAPI(`/admin/users/${currentEditId}`, { method: 'PUT', body: JSON.stringify(data) });
+            } else {
+                result = await fetchAPI('/admin/users', { method: 'POST', body: JSON.stringify(data) });
+            }
+            
+            if (result.success) {
+                alert(currentEditId ? 'User berhasil diupdate!' : 'User berhasil ditambahkan!');
+                closeUserModal();
+                if (currentTab === 'dashboard') await showDashboard();
+                else if (currentTab === 'employees') await showEmployees();
+                else await showAllUsers();
+            } else {
+                alert('Gagal: ' + (result.message || 'Terjadi kesalahan'));
+            }
+        }
+        
+        async function deleteUser(id) {
+            if (confirm('Yakin ingin menghapus user ini?')) {
+                const result = await fetchAPI(`/admin/users/${id}`, { method: 'DELETE' });
+                if (result.success) {
+                    alert('User berhasil dihapus!');
+                    if (currentTab === 'dashboard') await showDashboard();
+                    else if (currentTab === 'employees') await showEmployees();
+                    else await showAllUsers();
+                } else {
+                    alert('Gagal menghapus user: ' + result.message);
+                }
+            }
+        }
+        
+        function closeUserModal() { 
+            document.getElementById('userModal').style.display = 'none'; 
+            currentEditId = null; 
+        }
+        
+        showDashboard();
+    </script>
+</body>
+</html>

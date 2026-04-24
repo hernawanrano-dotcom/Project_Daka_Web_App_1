@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daka Express - Login Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            padding: 40px;
+            text-align: center;
+            color: white;
+        }
+        .login-header h1 { font-size: 2rem; margin-bottom: 8px; }
+        .login-header h1 span { font-weight: 300; }
+        .login-header p { opacity: 0.9; }
+        .login-body { padding: 40px; }
+        .input-group { margin-bottom: 24px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary:hover { background: #d97706; }
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 0.875rem;
+            display: none;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .info-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .demo-accounts {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .demo-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .demo-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            padding: 6px 0;
+            color: #64748b;
+        }
+        .demo-item strong { color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>DAKA <span>Express</span></h1>
+            <p>Panel Administrator</p>
+        </div>
+        <div class="login-body">
+            <div id="errorMessage" class="error-message">
+                <i class="fas fa-exclamation-circle"></i> <span id="errorText"></span>
+            </div>
+            
+            <div class="input-group">
+                <label><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" id="email" placeholder="admin@daka.com">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" placeholder="••••••" onkeypress="if(event.key==='Enter') login()">
+            </div>
+            <button class="btn-primary" id="loginBtn" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            
+            <div class="demo-accounts">
+                <div class="demo-title"><i class="fas fa-info-circle"></i> Akun Demo</div>
+                <div class="demo-item"><span>Super Admin</span><span><strong>superadmin@daka.com</strong> / password</span></div>
+                <div class="demo-item"><span>Admin HR</span><span><strong>adminhr@daka.com</strong> / 123456</span></div>
+                <div class="demo-item"><span>Admin CS</span><span><strong>admincs@daka.com</strong> / 123456</span></div>
+                <div class="demo-item"><span>Admin Kurir</span><span><strong>adminkurir@daka.com</strong> / 123456</span></div>
+                <div class="demo-item"><span>Admin Keuangan</span><span><strong>adminkeuangan@daka.com</strong> / 123456</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.innerText = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('loginBtn');
+            if (isLoading) {
+                btn.innerHTML = '<span class="loading"></span> Memproses...';
+                btn.disabled = true;
+            } else {
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                btn.disabled = false;
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showError('Harap isi email dan password!');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Simpan data admin ke localStorage
+                    localStorage.setItem('admin_token', data.token);
+                    localStorage.setItem('admin_id', data.data.id);
+                    localStorage.setItem('admin_name', data.data.name);
+                    localStorage.setItem('admin_email', data.data.email);
+                    localStorage.setItem('admin_role', data.data.role);
+                    
+                    // Redirect berdasarkan role
+                    const roleRoutes = {
+                        'super_admin': 'super-admin.html',
+                        'admin_cs': 'admin-cs.html',
+                        'admin_kurir': 'admin-kurir.html',
+                        'admin_keuangan': 'admin-keuangan.html',
+                        'admin_hr': 'admin-hr.html',
+                        'admin_membership': 'admin-membership.html',
+                        'admin_partners': 'admin-partners.html',
+                        'kurir': 'kurir-panel.html',
+                        'customer': 'customer-portal.html'
+                    };
+                    
+                    const redirectUrl = roleRoutes[data.data.role] || 'super-admin.html';
+                    window.location.href = redirectUrl;
+                } else {
+                    showError(data.message || 'Login gagal!');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Gagal terhubung ke server! Pastikan backend sedang berjalan.');
+            } finally {
+                setLoading(false);
+            }
+        }
+    </script>
+</body>
+</html>
